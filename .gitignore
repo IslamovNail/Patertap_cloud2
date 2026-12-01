@@ -1,11 +1,28 @@
-
+# Python
 __pycache__/
 *.py[cod]
-.env
 .venv/
 venv/
-instance/
-*.db
+.pytest_cache/
+
+# Terraform: state and secrets never go to git
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.build/
+
+# Local secrets
+.env
+*.pem
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Terraform plan files
+tfplan
+*.tfplan

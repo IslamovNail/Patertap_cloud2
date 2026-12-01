@@ -1,0 +1,5 @@
+# Lambda itself needs no extra packages (boto3 is in the AWS runtime, Gemini is called with urllib).
+# These are only for tests and the local server.
+boto3>=1.34
+moto[dynamodb,ssm]>=5.0
+pytest>=8.0

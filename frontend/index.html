@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaterTap — жильё и соседи для студентов</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">P</span><div><b>PaterTap</b><small>жильё и соседи для студентов</small></div></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="catalog">Каталог</button>
+    <button class="tab" data-tab="ai">ИИ-помощник</button>
+    <button class="tab" data-tab="roommates">Соседи</button>
+    <button class="tab" data-tab="add">Разместить</button>
+    <button class="tab" data-tab="stats">Статистика</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ CATALOG ============ -->
+  <section id="tab-catalog" class="panel active">
+    <form id="filters" class="filters" autocomplete="off">
+      <div class="f-head"><h3>Фильтры</h3><button type="reset" class="link">Сбросить</button></div>
+      <label>Поиск<input name="q" placeholder="балкон, метро, IITU…" maxlength="80"></label>
+      <label>Город<select name="city"><option value="">Все города</option></select></label>
+      <fieldset><legend>Район</legend><div id="f-districts" class="checks small"><em>Выберите город</em></div></fieldset>
+      <fieldset><legend>Цена, ₸/мес</legend>
+        <div class="row2"><input name="min_price" type="number" min="0" step="5000" placeholder="от"><input name="max_price" type="number" min="0" step="5000" placeholder="до"></div>
+      </fieldset>
+      <fieldset><legend>Тип жилья</legend><div class="checks">
+        <label><input type="checkbox" name="type" value="room">Комната</label>
+        <label><input type="checkbox" name="type" value="apartment">Квартира</label>
+        <label><input type="checkbox" name="type" value="studio">Студия</label>
+        <label><input type="checkbox" name="type" value="bed">Койко-место</label>
+      </div></fieldset>
+      <fieldset><legend>Комнат</legend>
+        <div class="row2"><input name="rooms_min" type="number" min="1" max="10" placeholder="от"><input name="rooms_max" type="number" min="1" max="10" placeholder="до"></div>
+      </fieldset>
+      <label>Площадь от, м²<input name="area_min" type="number" min="1" max="1000"></label>
+      <label>Университет рядом<select name="university"><option value="">Любой</option></select></label>
+      <label>Пешком до университета: <output id="walk-out">любое</output>
+        <input name="max_walk" type="range" min="5" max="60" step="5" value="60"></label>
+      <label>Заезд не позже<input name="available_by" type="date"></label>
+      <fieldset><legend>Удобства</legend><div class="checks">
+        <label><input type="checkbox" name="furnished" value="1">С мебелью</label>
+        <label><input type="checkbox" name="pets" value="1">Можно с животными</label>
+        <label><input type="checkbox" name="internet" value="1">Интернет</label>
+        <label><input type="checkbox" name="utilities_included" value="1">Коммуналка включена</label>
+      </div></fieldset>
+    </form>
+
+    <div class="results">
+      <div class="res-head">
+        <div id="res-count" class="muted">Загрузка…</div>
+        <label class="sort">Сортировка
+          <select id="sort">
+            <option value="price_asc">Сначала дешевле</option>
+            <option value="price_desc">Сначала дороже</option>
+            <option value="new">Сначала новые</option>
+            <option value="area_desc">Больше площадь</option>
+            <option value="walk_asc">Ближе к университету</option>
+          </select>
+        </label>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div id="grid" class="grid"></div>
+      <button id="more" class="btn ghost hidden">Показать ещё</button>
+    </div>
+  </section>
+
+  <!-- ============ AI ============ -->
+  <section id="tab-ai" class="panel">
+    <div class="card wide">
+      <h2>ИИ-помощник по жилью</h2>
+      <p class="muted">Опишите, что ищете, своими словами. Помощник подберёт варианты только из каталога PaterTap. Демо-данные: перед оплатой всегда проверяйте собственника и договор.</p>
+      <form id="ai-form">
+        <textarea name="prompt" rows="3" maxlength="500" required placeholder="Например: ищу комнату до 70 000 в Алматы, рядом с IITU, можно с котом"></textarea>
+        <div class="examples">
+          <button type="button" class="chip-btn">Студия до 150 000 с мебелью в Бостандыкском районе</button>
+          <button type="button" class="chip-btn">Квартира на двоих в Астане рядом с ENU</button>
+          <button type="button" class="chip-btn">Cheapest room with internet near KBTU</button>
+        </div>
+        <div class="row-end"><span id="ai-count" class="muted">0/500</span><button class="btn">Спросить</button></div>
+      </form>
+      <div id="ai-out" class="hidden">
+        <div id="ai-answer" class="answer"></div>
+        <div id="ai-meta" class="muted small"></div>
+        <button id="ai-apply" class="btn ghost hidden">Открыть эти фильтры в каталоге</button>
+        <div id="ai-grid" class="grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOMMATES ============ -->
+  <section id="tab-roommates" class="panel">
+    <div class="two">
+      <div class="card">
+        <h2>Подбор соседа</h2>
+        <form id="match-form" class="form">
+          <label>Город<select name="city"><option value="">Любой</option></select></label>
+          <label>Бюджет, ₸/мес<input name="budget" type="number" min="5000" step="5000" value="80000" required></label>
+          <label>Режим сна<select name="sleep"><option value="early">Жаворонок</option><option value="late">Сова</option></select></label>
+          <label>Чистоплотность<select name="cleanliness"><option value="tidy">Аккуратный</option><option value="moderate">Средне</option><option value="messy">Творческий беспорядок</option></select></label>
+          <label>Общительность<select name="social"><option value="quiet">Тихий</option><option value="moderate">Средне</option><option value="social">Общительный</option></select></label>
+          <div class="checks"><label><input type="checkbox" name="smoking" value="1">Курю</label><label><input type="checkbox" name="pets" value="1">Есть питомец</label></div>
+          <button class="btn">Найти совместимых</button>
+        </form>
+        <details>
+          <summary>Добавить свою анкету</summary>
+          <form id="rm-form" class="form">
+            <label>Имя<input name="name" required maxlength="60"></label>
+            <label>Город<input name="city" required maxlength="60" value="Almaty"></label>
+            <label>Бюджет<input name="budget" type="number" min="1000" required></label>
+            <label>Режим сна<select name="sleep"><option value="early">Жаворонок</option><option value="late">Сова</option></select></label>
+            <label>Чистоплотность<select name="cleanliness"><option value="tidy">Аккуратный</option><option value="moderate">Средне</option><option value="messy">Беспорядок</option></select></label>
+            <label>Общительность<select name="social"><option value="quiet">Тихий</option><option value="moderate">Средне</option><option value="social">Общительный</option></select></label>
+            <div class="checks"><label><input type="checkbox" name="smoking" value="1">Курю</label><label><input type="checkbox" name="pets" value="1">Есть питомец</label></div>
+            <label>О себе<textarea name="bio" maxlength="300" rows="2"></textarea></label>
+            <button class="btn">Сохранить анкету</button>
+          </form>
+        </details>
+      </div>
+      <div id="match-list" class="list"></div>
+    </div>
+  </section>
+
+  <!-- ============ ADD ============ -->
+  <section id="tab-add" class="panel">
+    <div class="card wide">
+      <h2>Разместить объявление</h2>
+      <form id="add-form" class="form grid-form">
+        <label class="span2">Название<input name="title" required minlength="5" maxlength="120"></label>
+        <label>Город<input name="city" required value="Almaty"></label>
+        <label>Район<input name="district" required></label>
+        <label>Тип<select name="type"><option value="room">Комната</option><option value="apartment">Квартира</option><option value="studio">Студия</option><option value="bed">Койко-место</option></select></label>
+        <label>Цена, ₸/мес<input name="price" type="number" min="1000" required></label>
+        <label>Комнат<input name="rooms" type="number" min="1" max="10" value="1"></label>
+        <label>Площадь, м²<input name="area_m2" type="number" min="5" max="1000" required></label>
+        <label>Ближайший университет<input name="university" maxlength="60"></label>
+        <label>Минут пешком до него<input name="walk_min" type="number" min="0" max="180" value="15"></label>
+        <label>Свободно с<input name="available_from" type="date"></label>
+        <div class="checks span2">
+          <label><input type="checkbox" name="furnished" value="1">С мебелью</label>
+          <label><input type="checkbox" name="pets" value="1">Можно с животными</label>
+          <label><input type="checkbox" name="internet" value="1">Интернет</label>
+          <label><input type="checkbox" name="utilities_included" value="1">Коммуналка включена</label>
+        </div>
+        <label class="span2">Описание<textarea name="description" maxlength="1000" rows="3"></textarea></label>
+        <button class="btn span2">Опубликовать</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section id="tab-stats" class="panel">
+    <div id="stats" class="card wide"><em>Загрузка…</em></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div id="dlg-body"></div>
+  <form id="inq-form" class="form">
+    <h3>Связаться с владельцем</h3>
+    <input type="hidden" name="listing_id">
+    <label>Ваше имя<input name="name" required minlength="2" maxlength="80"></label>
+    <label>Телефон или Telegram<input name="contact" required minlength="5" maxlength="120"></label>
+    <label>Сообщение<textarea name="message" maxlength="500" rows="2"></textarea></label>
+    <div class="row-end"><button type="button" class="btn ghost" id="dlg-close">Закрыть</button><button class="btn">Отправить</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<footer class="muted small">PaterTap v1.0 · AWS Lambda + DynamoDB + Gemini · объявления демонстрационные</footer>
+<script src="app.js"></script>
+</body>
+</html>
