@@ -1,0 +1,22 @@
+{
+  "tool": "loadtest/latency.py (Python urllib, nearest-rank percentiles)",
+  "url": "https://d343z5inifevb2.cloudfront.net",
+  "scenario": "ai",
+  "requests": 50,
+  "concurrency": 1,
+  "delay_s": 7.0,
+  "started": "2026-12-02T14:59:40",
+  "wall_time_s": 461.5,
+  "throughput_rps": 0.11,
+  "success": 50,
+  "errors": 0,
+  "status_codes": {
+    "200": 50
+  },
+  "p50_ms": 2100.1,
+  "p95_ms": 3047.5,
+  "p99_ms": 3865.3,
+  "mean_ms": 2224.6,
+  "min_ms": 1674.3,
+  "max_ms": 3865.3
+}
