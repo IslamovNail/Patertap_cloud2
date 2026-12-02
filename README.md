@@ -9,7 +9,7 @@
 | Фронтенд | HTML/CSS/JS → Amazon S3 (приватный) + CloudFront (HTTPS) |
 | API | Amazon API Gateway HTTP API → AWS Lambda (Python 3.12) |
 | База | Amazon DynamoDB: 4 таблицы, GSI `city-price-index`, TTL |
-| ИИ | Google Gemini API (`gemini-2.5-flash`), ключ в SSM Parameter Store |
+| ИИ | Google Gemini API (`gemini-3.5-flash-lite`), ключ в SSM Parameter Store |
 | Мониторинг | CloudWatch Logs, метрики, 5 алертов, дашборд; SNS e-mail; AWS Budgets |
 | IaC | Terraform ≥ 1.10: 4 модуля, окружения dev/prod, state в S3 |
 | CI | GitHub Actions: pytest, terraform fmt/validate, gitleaks |

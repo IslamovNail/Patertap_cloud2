@@ -26,13 +26,13 @@ variable "table_arns" {
 variable "gemini_model" {
   description = "Gemini model id"
   type        = string
-  default     = "gemini-2.5-flash"
+  default     = "gemini-3.5-flash-lite"
 }
 
 variable "gemini_thinking_budget" {
   description = "Gemini thinkingBudget: \"0\" = no thinking (fast, for 2.5-flash), \"\" = model default (use for models that reject 0)"
   type        = string
-  default     = "0"
+  default     = ""
 }
 
 variable "ai_daily_limit" {

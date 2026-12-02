@@ -7,10 +7,10 @@ import urllib.request
 
 import boto3
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 TIMEOUT_S = float(os.environ.get("GEMINI_TIMEOUT_S", "20"))
-THINKING_BUDGET = os.environ.get("GEMINI_THINKING_BUDGET", "0")  # "" = model default
+THINKING_BUDGET = os.environ.get("GEMINI_THINKING_BUDGET", "")  # "" = model default
 
 with open(os.path.join(os.path.dirname(__file__), "prompts", "system_prompt.txt"), encoding="utf-8") as fh:
     SYSTEM_PROMPT = fh.read().strip()

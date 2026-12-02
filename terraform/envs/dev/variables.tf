@@ -28,7 +28,7 @@ variable "alert_email" {
 variable "gemini_model" {
   description = "Gemini model id"
   type        = string
-  default     = "gemini-2.5-flash"
+  default     = "gemini-3.5-flash-lite"
 }
 
 variable "ai_daily_limit" {

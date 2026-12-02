@@ -26,7 +26,7 @@ flowchart LR
       APIGW -->|access logs| CW
       CW -->|alarm| SNS
     end
-    L -->|HTTPS generateContent| G[Google Gemini API<br/>gemini-2.5-flash]
+    L -->|HTTPS generateContent| G[Google Gemini API<br/>gemini-3.5-flash-lite]
     SNS -->|e-mail| T([Команда])
     B -->|e-mail| T
     subgraph IaC["Инфраструктура как код"]
