@@ -43,6 +43,16 @@ module "frontend" {
   api_domain  = module.backend.api_domain
 }
 
+module "auth" {
+  source              = "../../modules/auth"
+  name_prefix         = local.name_prefix
+  app_url             = module.frontend.url
+  site_bucket         = module.frontend.bucket_name
+  api_id              = module.backend.api_id
+  integration_id      = module.backend.integration_id
+  deletion_protection = var.environment == "prod"
+}
+
 module "monitoring" {
   source             = "../../modules/monitoring"
   name_prefix        = local.name_prefix

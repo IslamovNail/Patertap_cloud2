@@ -82,3 +82,9 @@ variable "log_retention_days" {
   type        = number
   default     = 14
 }
+
+variable "require_auth" {
+  description = "Lambda rejects write/AI requests without Cognito claims (defence in depth)"
+  type        = bool
+  default     = true
+}

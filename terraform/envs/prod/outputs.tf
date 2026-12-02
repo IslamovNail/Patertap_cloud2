@@ -27,3 +27,13 @@ output "set_gemini_key_command" {
   description = "Run once to store the Gemini key (it never goes to git or state)"
   value       = "aws ssm put-parameter --name ${module.backend.gemini_key_parameter} --type SecureString --overwrite --value <YOUR_GEMINI_KEY>"
 }
+
+output "login_url" {
+  description = "Cognito hosted login domain"
+  value       = module.auth.login_url
+}
+
+output "user_pool_id" {
+  description = "Cognito user pool (Console: Amazon Cognito -> User pools)"
+  value       = module.auth.user_pool_id
+}

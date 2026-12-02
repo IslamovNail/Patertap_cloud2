@@ -193,3 +193,39 @@ def test_tc24_ai_broken_model_output(aws, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
     monkeypatch.setattr(ai, "_post", lambda u, p, k: {"candidates": [{"content": {"parts": [{"text": "not json"}]}}]})
     assert call("POST", "/api/ai", body={"prompt": "квартира"})[0] == 502
+
+
+# ---------------------------------------------------------------- auth (Cognito JWT)
+
+USER = {"sub": "11111111-2222-3333-4444-555555555555", "email": "student@example.com"}
+LISTING = {"title": "Комната у IITU", "city": "Almaty", "district": "Bostandyk", "type": "room",
+           "price": 70000, "area_m2": 14}
+
+
+def test_tc25_auth_required_for_writes(aws, monkeypatch):
+    monkeypatch.setattr(app, "REQUIRE_AUTH", True)
+    assert call("POST", "/api/listings", body=LISTING)[0] == 401
+    assert call("POST", "/api/ai/", body={"prompt": "квартира"})[0] == 401  # trailing slash cannot bypass
+    assert call("POST", "/api/inquiries", body={"listing_id": "L001", "name": "Aru", "contact": "+77001234567"})[0] == 401
+    assert call("GET", "/api/listings")[0] == 200  # reading stays public
+
+
+def test_tc26_signed_in_user_can_write_and_is_recorded(aws, monkeypatch):
+    monkeypatch.setattr(app, "REQUIRE_AUTH", True)
+    status, body = call("POST", "/api/listings", body=LISTING, user=USER)
+    assert status == 201 and body["owner_sub"] == USER["sub"]
+    assert call("POST", "/api/inquiries", user=USER,
+                body={"listing_id": "L001", "name": "Aru", "contact": "+77001234567"})[0] == 201
+    saved = aws.Table("t-inquiries").query(KeyConditionExpression="listing_id = :l",
+                                           ExpressionAttributeValues={":l": "L001"})["Items"][0]
+    assert saved["user_email"] == USER["email"]
+
+
+def test_tc27_ai_limit_is_per_user_not_per_ip(aws, monkeypatch):
+    monkeypatch.setattr(app, "REQUIRE_AUTH", True)
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(ai, "_post", _fake_gemini({"answer": "ok", "listing_ids": [], "off_topic": False}))
+    other = {"sub": "other-user", "email": "b@example.com"}
+    codes = [call("POST", "/api/ai", body={"prompt": "квартира"}, ip="7.7.7.7", user=USER)[0] for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+    assert call("POST", "/api/ai", body={"prompt": "квартира"}, ip="7.7.7.7", user=other)[0] == 200
