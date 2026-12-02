@@ -11,6 +11,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; }
 .brand small { display: block; color: var(--muted); font-size: 12px; }
 .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff;
   display: grid; place-items: center; font-weight: 700; }
+.auth-box { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 .tab { border: 0; background: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; color: var(--muted); font: inherit; }
 .tab.active, .tab:hover { background: var(--accent-soft); color: var(--accent); }

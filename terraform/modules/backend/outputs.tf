@@ -32,3 +32,8 @@ output "gemini_key_parameter" {
   description = "SSM parameter that must hold the Gemini API key"
   value       = aws_ssm_parameter.gemini_key.name
 }
+
+output "integration_id" {
+  description = "Lambda integration id (used by protected routes in the auth module)"
+  value       = aws_apigatewayv2_integration.lambda.id
+}

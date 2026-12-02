@@ -84,6 +84,7 @@ resource "aws_lambda_function" "api" {
   environment {
     variables = {
       ENVIRONMENT            = var.environment
+      REQUIRE_AUTH           = var.require_auth ? "true" : "false"
       LISTINGS_TABLE         = var.table_names["listings"]
       ROOMMATES_TABLE        = var.table_names["roommates"]
       INQUIRIES_TABLE        = var.table_names["inquiries"]

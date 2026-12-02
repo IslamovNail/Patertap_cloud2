@@ -83,7 +83,7 @@ def aws():
         yield ddb
 
 
-def call(method, path, query=None, body=None, ip="1.1.1.1"):
+def call(method, path, query=None, body=None, ip="1.1.1.1", user=None):
     event = {
         "rawPath": path,
         "queryStringParameters": query,
@@ -92,5 +92,7 @@ def call(method, path, query=None, body=None, ip="1.1.1.1"):
         "body": json.dumps(body) if body is not None else None,
         "isBase64Encoded": False,
     }
+    if user:  # what the API Gateway JWT authorizer puts into the event
+        event["requestContext"]["authorizer"] = {"jwt": {"claims": user, "scopes": None}}
     res = app.handler(event, None)
     return res["statusCode"], (json.loads(res["body"]) if res["body"] else None)

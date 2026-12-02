@@ -67,6 +67,10 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path.lstrip("/") or "index.html"
         file = (FRONTEND / path).resolve()
         if FRONTEND not in file.parents or not file.is_file():
+            if "." in Path(path).name:  # e.g. config.json does not exist locally -> auth is off
+                self.send_response(404)
+                self.end_headers()
+                return
             file = FRONTEND / "index.html"
         data = file.read_bytes()
         self.send_response(200)

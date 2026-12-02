@@ -36,6 +36,7 @@ REGION = os.environ.get("AWS_REGION", "eu-central-1")
 AI_IP_HOURLY_LIMIT = int(os.environ.get("AI_IP_HOURLY_LIMIT", "60"))
 AI_DAILY_LIMIT = int(os.environ.get("AI_DAILY_LIMIT", "300"))
 WRITE_IP_HOURLY_LIMIT = int(os.environ.get("WRITE_IP_HOURLY_LIMIT", "30"))
+REQUIRE_AUTH = os.environ.get("REQUIRE_AUTH", "false").lower() == "true"
 MAX_PROMPT = 500
 MAX_BODY = 10_000
 AI_CATALOG_SIZE = 80
@@ -128,6 +129,8 @@ class Request:
         self.query = event.get("queryStringParameters") or {}
         self.headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
         self.ip = self._client_ip(http.get("sourceIp", "unknown"))
+        # Claims of the Cognito ID token, filled by the API Gateway JWT authorizer
+        self.user = ((event.get("requestContext", {}).get("authorizer") or {}).get("jwt") or {}).get("claims") or {}
         raw = event.get("body") or ""
         if raw and event.get("isBase64Encoded"):
             raw = base64.b64decode(raw).decode("utf-8", "replace")
@@ -151,6 +154,11 @@ class Request:
         if forwarded:
             return forwarded.split(",")[0].strip()
         return source_ip
+
+
+def client_key(req):
+    """Rate-limit key: the signed-in user if known, otherwise the IP address."""
+    return f"user#{req.user['sub']}" if req.user.get("sub") else f"ip#{req.ip}"
 
 
 def _json_default(value):
@@ -374,7 +382,9 @@ def create_listing(req):
         "description": text(b.get("description"), 1000, field="описание"),
         "created_at": now_iso(),
     }
-    if hit_limit(f"write-ip#{req.ip}", WRITE_IP_HOURLY_LIMIT, 3600):
+    if req.user.get("sub"):
+        item["owner_sub"] = req.user["sub"]
+    if hit_limit(f"write-{client_key(req)}", WRITE_IP_HOURLY_LIMIT, 3600):
         raise ApiError(429, "Слишком много публикаций с вашего адреса, попробуйте через час.")
     tbl("listings").put_item(Item=item)
     return respond(201, item)
@@ -410,7 +420,9 @@ def create_roommate(req):
         "bio": text(b.get("bio"), 300, field="о себе"),
         "created_at": now_iso(),
     }
-    if hit_limit(f"write-ip#{req.ip}", WRITE_IP_HOURLY_LIMIT, 3600):
+    if req.user.get("sub"):
+        item["owner_sub"] = req.user["sub"]
+    if hit_limit(f"write-{client_key(req)}", WRITE_IP_HOURLY_LIMIT, 3600):
         raise ApiError(429, "Слишком много публикаций с вашего адреса, попробуйте через час.")
     tbl("roommates").put_item(Item=item)
     return respond(201, item)
@@ -477,7 +489,7 @@ def create_inquiry(req):
     message = text(b.get("message"), 500, field="сообщение")
     if not tbl("listings").get_item(Key={"id": listing_id}).get("Item"):
         raise ApiError(404, "Объявление не найдено.")
-    if hit_limit(f"write-ip#{req.ip}", WRITE_IP_HOURLY_LIMIT, 3600):
+    if hit_limit(f"write-{client_key(req)}", WRITE_IP_HOURLY_LIMIT, 3600):
         raise ApiError(429, "Слишком много заявок с вашего адреса, попробуйте через час.")
     created = now_iso()
     tbl("inquiries").put_item(Item={
@@ -486,6 +498,8 @@ def create_inquiry(req):
         "name": name,
         "contact": contact,
         "message": message,
+        "user_sub": req.user.get("sub", ""),
+        "user_email": req.user.get("email", ""),
         # personal data is removed automatically after 90 days (DynamoDB TTL)
         "expires_at": int((datetime.now(timezone.utc) + timedelta(days=90)).timestamp()),
     })
@@ -578,7 +592,7 @@ def ai_assistant(req):
     prompt = text(req.body.get("prompt"), MAX_PROMPT, required=True, min_len=3, field="вопрос")
     if not ai.api_key():
         raise ApiError(503, "ИИ не настроен: ключ Gemini не задан в SSM Parameter Store.")
-    if hit_limit(f"ai-ip#{req.ip}", AI_IP_HOURLY_LIMIT, 3600):
+    if hit_limit(f"ai-{client_key(req)}", AI_IP_HOURLY_LIMIT, 3600):
         metric("AiRateLimited", 1)
         raise ApiError(429, "Лимит вопросов к ИИ с вашего адреса исчерпан, попробуйте через час.")
     if hit_limit("ai-global", AI_DAILY_LIMIT, 86400):
@@ -619,6 +633,10 @@ def ai_assistant(req):
 
 # ---------------------------------------------------------------- router
 
+# POST routes need a signed-in user. API Gateway checks the JWT on these exact paths;
+# the Lambda checks again so a trailing slash ("/api/ai/") cannot bypass the authorizer.
+PROTECTED = {create_listing, create_roommate, create_inquiry, ai_assistant}
+
 ROUTES = [
     ("GET", re.compile(r"^/api/health/?$"), health),
     ("GET", re.compile(r"^/api/meta/?$"), meta),
@@ -651,6 +669,8 @@ def handler(event, context=None):
                     continue
                 path_known = True
                 if route_method == method:
+                    if REQUIRE_AUTH and fn in PROTECTED and not req.user.get("sub"):
+                        raise ApiError(401, "Войдите в аккаунт, чтобы выполнить это действие.")
                     result = fn(req, **found.groupdict())
                     break
             if result is None:

@@ -14,12 +14,110 @@ let timer = null;
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (n) => Number(n).toLocaleString("ru-RU") + " ₸";
 
+/* ------------------------------------------------------------ auth: Amazon Cognito, Authorization Code + PKCE */
+const AUTH = { cfg: null };
+const safe = (store) => ({
+  get: (k) => { try { return store.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { store.setItem(k, v); } catch { /* storage blocked */ } },
+  del: (k) => { try { store.removeItem(k); } catch { /* storage blocked */ } },
+});
+const LS = safe(window.localStorage), SS = safe(window.sessionStorage);
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const redirectUri = () => location.origin + "/";
+
+function jwtClaims(token) {
+  const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(decodeURIComponent(escape(atob(part))));
+}
+
+function currentUser() {
+  const token = LS.get("id_token");
+  if (!token) return null;
+  try {
+    const c = jwtClaims(token);
+    if (c.exp * 1000 < Date.now() + 30000) { LS.del("id_token"); return null; } // expired: sign in again
+    return { token, email: c.email || "аккаунт" };
+  } catch { LS.del("id_token"); return null; }
+}
+
+async function login() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  SS.set("pkce_verifier", verifier);
+  SS.set("pkce_state", state);
+  SS.set("return_search", location.search);
+  SS.set("return_tab", ($(".tab.active") || {}).dataset?.tab || "catalog");
+  location.href = AUTH.cfg.domain + "/oauth2/authorize?" + new URLSearchParams({
+    response_type: "code", client_id: AUTH.cfg.clientId, redirect_uri: redirectUri(),
+    scope: "openid email profile", code_challenge: challenge, code_challenge_method: "S256", state,
+  });
+}
+
+async function finishLogin(params) {
+  const code = params.get("code"), state = params.get("state");
+  history.replaceState(null, "", location.pathname + (SS.get("return_search") || ""));
+  if (!code || state !== SS.get("pkce_state")) throw new Error("Вход не завершён, попробуйте ещё раз.");
+  const res = await fetch(AUTH.cfg.domain + "/oauth2/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code", client_id: AUTH.cfg.clientId, code,
+      redirect_uri: redirectUri(), code_verifier: SS.get("pkce_verifier") || "",
+    }),
+  });
+  SS.del("pkce_verifier");
+  SS.del("pkce_state");
+  if (!res.ok) throw new Error("Не удалось войти, попробуйте ещё раз.");
+  LS.set("id_token", (await res.json()).id_token);
+}
+
+function logout() {
+  LS.del("id_token");
+  location.href = AUTH.cfg.domain + "/logout?" + new URLSearchParams({ client_id: AUTH.cfg.clientId, logout_uri: redirectUri() });
+}
+
+function renderAuth() {
+  if (!AUTH.cfg) return;
+  const user = currentUser();
+  $("#auth-box").classList.remove("hidden");
+  $("#user-email").textContent = user ? user.email : "";
+  $("#login-btn").classList.toggle("hidden", !!user);
+  $("#logout-btn").classList.toggle("hidden", !user);
+}
+
+/** true = the action must stop because the user is not signed in */
+function needLogin(what) {
+  if (!AUTH.cfg || currentUser()) return false;
+  renderAuth();
+  toast(`Войдите, чтобы ${what}`, true);
+  $("#login-btn").focus();
+  return true;
+}
+
+async function loadAuthConfig() {
+  try {
+    const res = await fetch("/config.json", { cache: "no-store" });
+    if (res.ok) AUTH.cfg = (await res.json()).auth || null; // no config.json (local run) = auth off
+  } catch { AUTH.cfg = null; }
+}
+
 async function api(path, options = {}) {
+  const user = currentUser();
   const res = await fetch(API + path, {
     ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(user ? { Authorization: "Bearer " + user.token } : {}),
+      ...(options.headers || {}),
+    },
   });
   const data = res.status === 204 ? null : await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    LS.del("id_token");
+    renderAuth();
+    throw new Error((data && data.error) || "Войдите в аккаунт, чтобы выполнить это действие.");
+  }
   if (!res.ok) throw new Error((data && data.error) || `Ошибка ${res.status}`);
   return data;
 }
@@ -196,6 +294,7 @@ document.addEventListener("click", (e) => {
 $("#dlg-close").addEventListener("click", () => $("#dlg").close());
 $("#inq-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (needLogin("отправить заявку")) return;
   const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true;
   try {
     await api("/inquiries", { method: "POST", body: JSON.stringify(formJSON(e.target)) });
@@ -212,6 +311,7 @@ aiText.addEventListener("input", () => ($("#ai-count").textContent = `${aiText.v
 $$(".chip-btn").forEach((b) => b.addEventListener("click", () => { aiText.value = b.textContent; aiText.dispatchEvent(new Event("input")); }));
 $("#ai-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (needLogin("спросить ИИ-помощника")) return;
   const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true; btn.textContent = "Думаю…";
   try {
     const r = await api("/ai", { method: "POST", body: JSON.stringify({ prompt: aiText.value.trim() }) });
@@ -255,6 +355,7 @@ $("#match-form").addEventListener("submit", async (e) => {
 });
 $("#rm-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (needLogin("сохранить анкету")) return;
   try {
     await api("/roommates", { method: "POST", body: JSON.stringify(formJSON(e.target)) });
     e.target.reset();
@@ -266,6 +367,7 @@ $("#rm-form").addEventListener("submit", async (e) => {
 /* ------------------------------------------------------------ add listing */
 $("#add-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (needLogin("опубликовать объявление")) return;
   const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true;
   try {
     const l = await api("/listings", { method: "POST", body: JSON.stringify(formJSON(e.target)) });
@@ -307,8 +409,20 @@ async function loadMeta() {
   fillSelect($("#match-form [name=city]"), META.cities);
 }
 
+$("#login-btn").addEventListener("click", login);
+$("#logout-btn").addEventListener("click", logout);
+
 (async function init() {
+  await loadAuthConfig();
+  let returnTab = null;
+  const params = new URLSearchParams(location.search);
+  if (AUTH.cfg && (params.has("code") || params.has("error"))) {
+    returnTab = SS.get("return_tab");
+    try { await finishLogin(params); toast("Вы вошли в аккаунт"); } catch (e) { toast(e.message, true); }
+  }
+  renderAuth();
   try { await loadMeta(); } catch (e) { toast("API недоступно: " + e.message, true); }
   writeFilters(new URLSearchParams(location.search));
   loadListings(true);
+  if (returnTab && returnTab !== "catalog") openTab(returnTab);
 })();

@@ -7,6 +7,7 @@
 ```mermaid
 flowchart LR
     U([Студент<br/>браузер]) -->|HTTPS| CF
+    U -->|вход / регистрация| COG
     subgraph AWS["AWS, eu-central-1 — всё создаётся Terraform"]
       CF[Amazon CloudFront<br/>CDN + HTTPS]
       S3[(Amazon S3<br/>приватный бакет сайта)]
@@ -17,6 +18,8 @@ flowchart LR
       CW[Amazon CloudWatch<br/>Logs · Metrics · Alarms · Dashboard]
       SNS[Amazon SNS]
       B[AWS Budgets]
+      COG[Amazon Cognito<br/>User Pool + страница входа]
+      APIGW -->|проверка JWT| COG
       CF -->|"/* статика (OAC)"| S3
       CF -->|"/api/*"| APIGW
       APIGW -->|AWS_PROXY| L
@@ -53,6 +56,7 @@ flowchart LR
 | 11 | AWS IAM | роль Lambda с минимальными правами | `modules/backend` |
 | 12 | Amazon S3 (state) | удалённый state Terraform с версионированием и блокировкой | `terraform/bootstrap` |
 | 13 | GitHub Actions | CI: тесты, проверка Terraform, поиск секретов | `.github/workflows/ci.yml` |
+| 14 | Amazon Cognito | регистрация и вход пользователей (готовая страница AWS), выдача JWT; API Gateway проверяет токен на POST-маршрутах | `modules/auth` |
 
 ## 3. Диаграмма потоков данных (DFD)
 
@@ -102,14 +106,18 @@ sequenceDiagram
     participant G as Gemini API
     participant CW as CloudWatch
 
-    U->>CF: POST /api/ai {"prompt": "комната до 70000 у IITU"}
+    U->>CF: POST /api/ai + Authorization: Bearer ID-токен Cognito
     CF->>AG: проксирует /api/* (без кэша)
     AG->>AG: throttling (20 rps, burst 40)
+    AG->>AG: JWT-authorizer: подпись, issuer, audience, срок токена
+    alt токена нет или он неверный
+        AG-->>U: 401 Unauthorized
+    end
     AG->>L: событие payload v2.0
     L->>L: проверка длины (3–500 символов)
     L->>SSM: GetParameter (раз в 5 минут, далее кэш)
     SSM-->>L: ключ Gemini
-    L->>DB: UpdateItem usage (лимит на IP в час и на сервис в сутки)
+    L->>DB: UpdateItem usage (лимит на пользователя в час и на сервис в сутки)
     alt лимит превышен
         L-->>U: 429 Too Many Requests
     end
@@ -134,7 +142,7 @@ terraform/
   bootstrap/        S3-бакет для state (запускается 1 раз)
   modules/          database, backend, frontend, monitoring
   envs/dev, prod/   корневые конфигурации окружений, у каждого свой state
-tests/              pytest + moto, 24 тест-кейса
+tests/              pytest + moto, 27 тест-кейсов
 loadtest/           замер p50/p95 (latency.py), результаты в loadtest/results/
 eval/               25 запросов для оценки ИИ, run_eval.py, score.py
 scripts/            local_server.py — запуск всего сайта локально без AWS
@@ -149,9 +157,10 @@ docs/               архитектура, безопасность, требо
 | `database` | 4 таблицы DynamoDB, GSI, TTL, демо-записи | `name_prefix`, `seed_dir`, `seed_demo_data`, `enable_pitr`, `deletion_protection` | `table_names`, `table_arns`, `seeded_items` |
 | `backend` | Lambda, IAM-роль и политика, API Gateway (API, интеграция, маршрут, stage), SSM-параметр, 2 лог-группы | `name_prefix`, `environment`, `source_dir`, `table_names`, `table_arns`, `gemini_model`, `ai_daily_limit`, `ai_ip_hourly_limit`, `write_ip_hourly_limit`, `throttle_rate`, `throttle_burst`, `memory_mb`, `timeout_s`, `log_retention_days` | `api_endpoint`, `api_domain`, `api_id`, `function_name`, `lambda_role_arn`, `lambda_log_group`, `gemini_key_parameter` |
 | `frontend` | S3-бакет, блокировка публичного доступа, шифрование, файлы сайта, CloudFront + OAC, политика бакета | `name_prefix`, `site_dir`, `api_domain`, `price_class` | `url`, `distribution_id`, `bucket_name` |
+| `auth` | Cognito User Pool, домен страницы входа, App Client (code + PKCE), JWT-authorizer, 4 защищённых маршрута, `config.json` для сайта | `name_prefix`, `app_url`, `site_bucket`, `api_id`, `integration_id`, `protected_routes`, `deletion_protection` | `user_pool_id`, `client_id`, `login_url` |
 | `monitoring` | SNS + подписка, 5 алертов, дашборд, бюджет | `name_prefix`, `environment`, `alert_email`, `function_name`, `api_id`, `listings_table`, `p95_threshold_ms`, `monthly_budget_usd` | `sns_topic_arn`, `dashboard_url`, `alarm_names` |
 
-Связи: `database.table_names / table_arns → backend`, `backend.api_domain → frontend`, `backend.function_name / api_id → monitoring`.
+Связи: `database.table_names / table_arns → backend`, `backend.api_domain → frontend`, `frontend.url / bucket_name + backend.api_id / integration_id → auth`, `backend.function_name / api_id → monitoring`.
 
 ## 7. State и окружения
 
@@ -181,6 +190,7 @@ docs/               архитектура, безопасность, требо
 | GET | `/api/listings/{id}` | одно объявление |
 | POST | `/api/listings` | новое объявление |
 | GET/POST | `/api/roommates` | анкеты соседей |
+|  |  | **POST-маршруты (`listings`, `roommates`, `inquiries`, `ai`) требуют входа через Cognito; все GET открыты** |
 | GET | `/api/matches` | рейтинг совместимости |
 | POST | `/api/inquiries` | заявка владельцу |
 | GET | `/api/stats` | статистика |
