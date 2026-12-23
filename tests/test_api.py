@@ -3,6 +3,8 @@ import json
 
 import ai
 import app
+import i18n
+import pytest
 from conftest import LISTINGS, ROOMMATES, call
 
 
@@ -114,7 +116,8 @@ def test_tc15_matches_sorted_and_bounded(aws):
 
 
 def test_tc16_create_roommate_validation(aws):
-    good = {"name": "Bakdaulet", "city": "Almaty", "budget": 80000, "sleep": "late", "cleanliness": "tidy", "social": "quiet"}
+    good = {"name": "Bakdaulet", "city": "Almaty", "budget": 80000, "sleep": "late", "cleanliness": "tidy", "social": "quiet",
+            "gender": "male", "languages": ["kk", "ru"]}
     assert call("POST", "/api/roommates", body=good)[0] == 201
     assert call("POST", "/api/roommates", body={**good, "sleep": "never"})[0] == 400
 
@@ -229,3 +232,65 @@ def test_tc27_ai_limit_is_per_user_not_per_ip(aws, monkeypatch):
     codes = [call("POST", "/api/ai", body={"prompt": "квартира"}, ip="7.7.7.7", user=USER)[0] for _ in range(4)]
     assert codes == [200, 200, 200, 429]
     assert call("POST", "/api/ai", body={"prompt": "квартира"}, ip="7.7.7.7", user=other)[0] == 200
+
+
+# ---------------------------------------------------------------- gender & languages (v1.1)
+
+PROFILE = {"name": "Aruzhan", "city": "Almaty", "budget": 80000, "sleep": "late", "cleanliness": "tidy",
+           "social": "quiet", "gender": "female", "languages": ["en", "kk", "xx", "kk"]}
+
+
+def test_tc28_roommate_gender_and_languages_are_required(aws):
+    status, body = call("POST", "/api/roommates", body=PROFILE)
+    assert status == 201
+    assert body["gender"] == "female" and body["languages"] == ["kk", "en"]  # unknown codes are dropped
+    assert call("POST", "/api/roommates", body={**PROFILE, "gender": "cat"})[0] == 400
+    assert call("POST", "/api/roommates", body={k: v for k, v in PROFILE.items() if k != "gender"})[0] == 400
+    assert call("POST", "/api/roommates", body={**PROFILE, "languages": []})[0] == 400
+
+
+def test_tc29_matches_filter_by_gender(aws):
+    _, everyone = call("GET", "/api/matches")
+    _, women = call("GET", "/api/matches", {"gender": "female"})
+    _, men = call("GET", "/api/matches", {"gender": "male"})
+    assert women and men and len(women) + len(men) == len(everyone) == len(ROOMMATES)
+    assert {r["gender"] for r in women} == {"female"} and {r["gender"] for r in men} == {"male"}
+    assert call("GET", "/api/matches", {"gender": "cat"})[0] == 400
+
+
+def test_tc30_common_language_changes_score_and_old_profiles_work(aws):
+    old = {k: v for k, v in PROFILE.items() if k not in ("gender", "languages")}  # saved before v1.1
+    aws.Table("t-roommates").put_item(Item={**old, "id": "ROLD", "bio": ""})
+    base = {"budget": "80000"}
+    score = lambda q: {r["id"]: r["compatibility"] for r in call("GET", "/api/matches", {**base, **q})[1]}
+    plain, english = score({}), score({"languages": "en"})
+    kazakh_only = next(r["id"] for r in ROOMMATES if r["languages"] == ["kk"])
+    speaks_english = next(r["id"] for r in ROOMMATES if "en" in r["languages"])
+    assert english[kazakh_only] == max(0, plain[kazakh_only] - 15)
+    assert english[speaks_english] == plain[speaks_english]
+    assert english["ROLD"] == plain["ROLD"]
+    assert "ROLD" not in score({"gender": "female"})
+
+
+@pytest.mark.parametrize("lang,title,error", [
+    (None, "title", "Объявление не найдено."),
+    ("ru-RU,ru;q=0.9", "title", "Объявление не найдено."),
+    ("kk", "title_kk", "Хабарландыру табылмады."),
+    ("en-US,en;q=0.9", "title_en", "Listing not found."),
+    ("de", "title", "Объявление не найдено."),
+])
+def test_tc31_api_answers_in_the_language_of_the_site(aws, lang, title, error):
+    _, body = call("GET", "/api/listings/L001", lang=lang)
+    assert body["title"] == LISTINGS[0][title]
+    assert not [k for k in body if k.endswith(("_kk", "_en"))]
+    assert call("GET", "/api/listings/L999", lang=lang) == (404, {"error": error})
+
+
+def test_tc32_every_text_has_three_languages(aws):
+    for table in (i18n.MESSAGES, i18n.FIELDS):
+        assert all(len(row) == 3 and all(row) for row in table.values())
+    for row in LISTINGS:
+        assert all(row[f"{f}_{lang}"] for f in ("title", "description") for lang in ("kk", "en"))
+    assert all(row[f"bio_{lang}"] for row in ROOMMATES for lang in ("kk", "en"))
+    _, found = call("GET", "/api/listings", {"q": "balcony"}, lang="en")  # search works in every language
+    assert found["total"] == len([l for l in LISTINGS if "balcony" in l["title_en"].lower()]) > 0

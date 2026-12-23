@@ -1,10 +1,10 @@
 # DynamoDB: 4 tables + demo seed data from data/*.json
 
 locals {
-  listing_strings  = ["id", "title", "city", "district", "type", "university", "available_from", "description", "created_at"]
+  listing_strings  = ["id", "title", "city", "district", "type", "university", "available_from", "description", "created_at", "title_kk", "title_en", "description_kk", "description_en"]
   listing_numbers  = ["price", "rooms", "area_m2", "walk_min"]
   listing_bools    = ["furnished", "pets", "internet", "utilities_included"]
-  roommate_strings = ["id", "name", "city", "sleep", "cleanliness", "social", "bio", "created_at"]
+  roommate_strings = ["id", "name", "gender", "city", "sleep", "cleanliness", "social", "bio", "bio_kk", "bio_en", "created_at"]
   roommate_numbers = ["budget"]
   roommate_bools   = ["smoking", "pets"]
 
@@ -125,5 +125,6 @@ resource "aws_dynamodb_table_item" "roommate" {
     { for k in local.roommate_strings : k => { S = tostring(each.value[k]) } },
     { for k in local.roommate_numbers : k => { N = tostring(each.value[k]) } },
     { for k in local.roommate_bools : k => { BOOL = each.value[k] } },
+    { languages = { L = [for code in each.value.languages : { S = code }] } },
   ))
 }

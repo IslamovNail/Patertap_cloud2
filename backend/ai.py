@@ -52,10 +52,13 @@ if THINKING_BUDGET != "":
 
 
 class AiError(Exception):
-    def __init__(self, status, message):
-        super().__init__(message)
+    """code is a key of i18n.MESSAGES."""
+
+    def __init__(self, status, code, **params):
+        super().__init__(code)
         self.status = status
-        self.message = message
+        self.code = code
+        self.params = params
 
 
 _key = {"value": None, "loaded_at": 0.0}
@@ -111,7 +114,7 @@ def _post(url, payload, key):
 def ask(question, catalog):
     key = api_key()
     if not key:
-        raise AiError(503, "ИИ не настроен.")
+        raise AiError(503, "ai_not_configured")
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": build_user_message(question, catalog)}]}],
@@ -122,11 +125,11 @@ def ask(question, catalog):
     except urllib.error.HTTPError as exc:
         print(json.dumps({"type": "error", "where": "gemini", "status": exc.code}))
         if exc.code == 429:
-            raise AiError(429, "Квота Gemini исчерпана, попробуйте через минуту.")
-        raise AiError(502, f"Ошибка Gemini ({exc.code}).")
+            raise AiError(429, "ai_quota")
+        raise AiError(502, "ai_upstream", status=exc.code)
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         print(json.dumps({"type": "error", "where": "gemini", "error": type(exc).__name__}))
-        raise AiError(504, "ИИ не ответил вовремя, попробуйте ещё раз.")
+        raise AiError(504, "ai_timeout")
     try:
         candidate = data["candidates"][0]
         text = "".join(p.get("text", "") for p in candidate["content"]["parts"])
@@ -134,9 +137,9 @@ def ask(question, catalog):
     except (KeyError, IndexError, ValueError, TypeError):
         reason = (data.get("candidates") or [{}])[0].get("finishReason") or data.get("promptFeedback", {}).get("blockReason")
         print(json.dumps({"type": "error", "where": "gemini-parse", "reason": reason}))
-        raise AiError(502, "ИИ вернул некорректный ответ, переформулируйте вопрос.")
+        raise AiError(502, "ai_bad_output")
     if not isinstance(result, dict):
-        raise AiError(502, "ИИ вернул некорректный ответ.")
+        raise AiError(502, "ai_bad_output")
     usage = data.get("usageMetadata", {})
     result["_tokens"] = {"prompt": usage.get("promptTokenCount"), "output": usage.get("candidatesTokenCount")}
     return result

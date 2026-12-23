@@ -28,8 +28,9 @@ from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 import ai
+from i18n import DEFAULT_LANG, localize, pick_lang, translate
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ENVIRONMENT = os.environ.get("ENVIRONMENT", "local")
 REGION = os.environ.get("AWS_REGION", "eu-central-1")
 
@@ -45,6 +46,8 @@ LISTING_TYPES = ("room", "apartment", "studio", "bed")
 SLEEP = ("early", "late")
 CLEAN = ("tidy", "moderate", "messy")
 SOCIAL = ("quiet", "moderate", "social")
+GENDERS = ("male", "female")
+LANGUAGES = ("kk", "ru", "en")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # ---------------------------------------------------------------- DynamoDB
@@ -115,10 +118,13 @@ def hit_limit(key, limit, window_seconds):
 
 
 class ApiError(Exception):
-    def __init__(self, status, message):
-        super().__init__(message)
+    """code is a key of i18n.MESSAGES; the text is chosen by the language of the request."""
+
+    def __init__(self, status, code, **params):
+        super().__init__(code)
         self.status = status
-        self.message = message
+        self.code = code
+        self.params = params
 
 
 class Request:
@@ -128,6 +134,7 @@ class Request:
         self.path = event.get("rawPath", "/")
         self.query = event.get("queryStringParameters") or {}
         self.headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+        self.lang = pick_lang(self.headers.get("accept-language"))
         self.ip = self._client_ip(http.get("sourceIp", "unknown"))
         # Claims of the Cognito ID token, filled by the API Gateway JWT authorizer
         self.user = ((event.get("requestContext", {}).get("authorizer") or {}).get("jwt") or {}).get("claims") or {}
@@ -135,15 +142,15 @@ class Request:
         if raw and event.get("isBase64Encoded"):
             raw = base64.b64decode(raw).decode("utf-8", "replace")
         if len(raw) > MAX_BODY:
-            raise ApiError(413, "Слишком большой запрос.")
+            raise ApiError(413, "body_too_big")
         self.body = {}
         if raw and self.method == "POST":
             try:
                 self.body = json.loads(raw)
             except ValueError:
-                raise ApiError(400, "Тело запроса должно быть JSON.")
+                raise ApiError(400, "body_not_json")
             if not isinstance(self.body, dict):
-                raise ApiError(400, "Тело запроса должно быть JSON-объектом.")
+                raise ApiError(400, "body_not_object")
 
     def _client_ip(self, source_ip):
         # Behind CloudFront the real viewer address is in CloudFront-Viewer-Address ("ip:port").
@@ -182,28 +189,28 @@ def respond(status, body=None):
     }
 
 
-def text(value, max_len, *, required=False, min_len=1, field="поле"):
+def text(value, max_len, *, required=False, min_len=1, field):
     value = "" if value is None else str(value).strip()
     if not value:
         if required:
-            raise ApiError(400, f"Заполни {field}.")
+            raise ApiError(400, "required", field=field)
         return ""
     if len(value) < min_len or len(value) > max_len:
-        raise ApiError(400, f"{field}: от {min_len} до {max_len} символов.")
+        raise ApiError(400, "length", field=field, lo=min_len, hi=max_len)
     return value
 
 
 def integer(value, lo, hi, *, field, default=None):
     if value is None or value == "":
         if default is None:
-            raise ApiError(400, f"Заполни {field}.")
+            raise ApiError(400, "required", field=field)
         return default
     try:
         number = int(value)
     except (TypeError, ValueError):
-        raise ApiError(400, f"{field} должно быть целым числом.")
+        raise ApiError(400, "not_integer", field=field)
     if number < lo or number > hi:
-        raise ApiError(400, f"{field}: от {lo} до {hi}.")
+        raise ApiError(400, "out_of_range", field=field, lo=lo, hi=hi)
     return number
 
 
@@ -256,6 +263,10 @@ SORTS = {
 }
 
 
+SEARCH_FIELDS = ("title", "title_kk", "title_en", "description", "description_kk", "description_en",
+                 "district", "city", "university")
+
+
 def load_listings(city=None, min_price=None, max_price=None):
     """City given -> Query on GSI city-price-index (price range in key condition). Otherwise Scan."""
     if not city:
@@ -275,7 +286,7 @@ def filter_listings(query):
     min_price = q_int(query, "min_price", 0, 10_000_000)
     max_price = q_int(query, "max_price", 0, 10_000_000)
     if min_price is not None and max_price is not None and min_price > max_price:
-        raise ApiError(400, "min_price больше max_price.")
+        raise ApiError(400, "price_order")
     rooms_min = q_int(query, "rooms_min", 1, 10)
     rooms_max = q_int(query, "rooms_max", 1, 10)
     area_min = q_int(query, "area_min", 1, 1000)
@@ -285,14 +296,14 @@ def filter_listings(query):
     universities = q_list(query, "university")
     bad_types = [t for t in types if t not in LISTING_TYPES]
     if bad_types:
-        raise ApiError(400, f"Неизвестный тип: {bad_types[0]}.")
+        raise ApiError(400, "bad_type", value=bad_types[0])
     available_by = query.get("available_by") or ""
     if available_by and not DATE_RE.match(available_by):
-        raise ApiError(400, "available_by: формат YYYY-MM-DD.")
+        raise ApiError(400, "bad_date")
     search = (query.get("q") or "").strip().lower()[:80]
     sort = query.get("sort") or "price_asc"
     if sort not in SORTS:
-        raise ApiError(400, f"sort: одно из {', '.join(SORTS)}.")
+        raise ApiError(400, "bad_sort", values=", ".join(SORTS))
 
     rows = load_listings(city, min_price, max_price)
     flags = [f for f in ("furnished", "pets", "internet", "utilities_included") if boolean(query.get(f, ""))]
@@ -323,7 +334,7 @@ def filter_listings(query):
         if any(not r.get(f) for f in flags):
             return False
         if search:
-            hay = " ".join([r["title"], r.get("description", ""), r["district"], r["city"], r.get("university", "")]).lower()
+            hay = " ".join(str(r.get(k, "")) for k in SEARCH_FIELDS).lower()
             if search not in hay:
                 return False
         return True
@@ -344,48 +355,48 @@ def list_listings(req):
         "offset": offset,
         "limit": limit,
         "price_range": [min(prices), max(prices)] if prices else None,
-        "items": rows[offset:offset + limit],
+        "items": [localize(r, req.lang) for r in rows[offset:offset + limit]],
     })
 
 
 def get_listing(req, id):
     item = tbl("listings").get_item(Key={"id": id}).get("Item")
     if not item:
-        raise ApiError(404, "Объявление не найдено.")
-    return respond(200, plain(item))
+        raise ApiError(404, "listing_not_found")
+    return respond(200, localize(plain(item), req.lang))
 
 
 def create_listing(req):
     b = req.body
-    listing_type = text(b.get("type"), 20, required=True, field="тип")
+    listing_type = text(b.get("type"), 20, required=True, field="type")
     if listing_type not in LISTING_TYPES:
-        raise ApiError(400, "Тип: room, apartment, studio или bed.")
-    available_from = text(b.get("available_from"), 10) or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        raise ApiError(400, "bad_type", value=listing_type)
+    available_from = text(b.get("available_from"), 10, field="available_from") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     if not DATE_RE.match(available_from):
-        raise ApiError(400, "Дата заезда: формат YYYY-MM-DD.")
+        raise ApiError(400, "bad_date")
     item = {
         "id": "L" + uuid.uuid4().hex[:8].upper(),
-        "title": text(b.get("title"), 120, required=True, min_len=5, field="название"),
-        "city": text(b.get("city"), 60, required=True, min_len=2, field="город"),
-        "district": text(b.get("district"), 60, required=True, min_len=2, field="район"),
+        "title": text(b.get("title"), 120, required=True, min_len=5, field="title"),
+        "city": text(b.get("city"), 60, required=True, min_len=2, field="city"),
+        "district": text(b.get("district"), 60, required=True, min_len=2, field="district"),
         "type": listing_type,
-        "price": integer(b.get("price"), 1000, 10_000_000, field="цена"),
-        "rooms": integer(b.get("rooms"), 1, 10, field="комнаты", default=1),
-        "area_m2": integer(b.get("area_m2"), 5, 1000, field="площадь"),
-        "walk_min": integer(b.get("walk_min"), 0, 180, field="минут до университета", default=30),
-        "university": text(b.get("university"), 60, field="университет") or "—",
+        "price": integer(b.get("price"), 1000, 10_000_000, field="price"),
+        "rooms": integer(b.get("rooms"), 1, 10, field="rooms", default=1),
+        "area_m2": integer(b.get("area_m2"), 5, 1000, field="area_m2"),
+        "walk_min": integer(b.get("walk_min"), 0, 180, field="walk_min", default=30),
+        "university": text(b.get("university"), 60, field="university") or "—",
         "furnished": boolean(b.get("furnished", False)),
         "pets": boolean(b.get("pets", False)),
         "internet": boolean(b.get("internet", False)),
         "utilities_included": boolean(b.get("utilities_included", False)),
         "available_from": available_from,
-        "description": text(b.get("description"), 1000, field="описание"),
+        "description": text(b.get("description"), 1000, field="description"),
         "created_at": now_iso(),
     }
     if req.user.get("sub"):
         item["owner_sub"] = req.user["sub"]
     if hit_limit(f"write-{client_key(req)}", WRITE_IP_HOURLY_LIMIT, 3600):
-        raise ApiError(429, "Слишком много публикаций с вашего адреса, попробуйте через час.")
+        raise ApiError(429, "too_many_posts")
     tbl("listings").put_item(Item=item)
     return respond(201, item)
 
@@ -399,61 +410,81 @@ def list_roommates(req):
     if city:
         rows = [r for r in rows if r.get("city") == city]
     rows.sort(key=lambda r: r.get("created_at", ""), reverse=True)
-    return respond(200, rows)
+    return respond(200, [localize(r, req.lang) for r in rows])
+
+
+def spoken_languages(value):
+    """['kk', 'ru'] or 'kk,ru' -> known codes without duplicates, always in the same order."""
+    parts = value.split(",") if isinstance(value, str) else value if isinstance(value, list) else []
+    return [code for code in LANGUAGES if code in parts]
 
 
 def create_roommate(req):
     b = req.body
+    if b.get("gender") not in GENDERS:
+        raise ApiError(400, "bad_gender")
+    languages = spoken_languages(b.get("languages"))
+    if not languages:
+        raise ApiError(400, "bad_languages")
     sleep, cleanliness, social = b.get("sleep"), b.get("cleanliness"), b.get("social")
     if sleep not in SLEEP or cleanliness not in CLEAN or social not in SOCIAL:
-        raise ApiError(400, "Проверь режим сна, чистоплотность и общительность.")
+        raise ApiError(400, "bad_profile")
     item = {
         "id": "R" + uuid.uuid4().hex[:8].upper(),
-        "name": text(b.get("name"), 60, required=True, min_len=2, field="имя"),
-        "city": text(b.get("city"), 60, required=True, min_len=2, field="город"),
-        "budget": integer(b.get("budget"), 1000, 10_000_000, field="бюджет"),
+        "name": text(b.get("name"), 60, required=True, min_len=2, field="name"),
+        "gender": b["gender"],
+        "languages": languages,
+        "city": text(b.get("city"), 60, required=True, min_len=2, field="city"),
+        "budget": integer(b.get("budget"), 1000, 10_000_000, field="budget"),
         "sleep": sleep,
         "cleanliness": cleanliness,
         "social": social,
         "smoking": boolean(b.get("smoking", False)),
         "pets": boolean(b.get("pets", False)),
-        "bio": text(b.get("bio"), 300, field="о себе"),
+        "bio": text(b.get("bio"), 300, field="bio"),
         "created_at": now_iso(),
     }
     if req.user.get("sub"):
         item["owner_sub"] = req.user["sub"]
     if hit_limit(f"write-{client_key(req)}", WRITE_IP_HOURLY_LIMIT, 3600):
-        raise ApiError(429, "Слишком много публикаций с вашего адреса, попробуйте через час.")
+        raise ApiError(429, "too_many_posts")
     tbl("roommates").put_item(Item=item)
     return respond(201, item)
 
 
 def compatibility(me, other):
+    """Score 0-100 and reasons as (i18n code, params)."""
     score, reasons = 100.0, []
     diff = abs(other["budget"] - me["budget"]) / me["budget"]
     penalty = min(30.0, diff * 60)
     score -= penalty
-    reasons.append("бюджет совпадает" if penalty < 6 else f"бюджет отличается на {round(diff * 100)}%")
+    reasons.append(("r_budget_same", {}) if penalty < 6 else ("r_budget_diff", {"percent": round(diff * 100)}))
     if other["sleep"] != me["sleep"]:
         score -= 15
-        reasons.append("разный режим сна")
+        reasons.append(("r_sleep", {}))
     gap = abs(CLEAN.index(other["cleanliness"]) - CLEAN.index(me["cleanliness"]))
     score -= gap * 12
     if gap:
-        reasons.append("разные привычки к чистоте")
+        reasons.append(("r_clean", {}))
     gap = abs(SOCIAL.index(other["social"]) - SOCIAL.index(me["social"]))
     score -= gap * 8
     if gap:
-        reasons.append("разная общительность")
+        reasons.append(("r_social", {}))
     if other.get("smoking") != me["smoking"]:
         score -= 15
-        reasons.append("отношение к курению")
+        reasons.append(("r_smoking", {}))
     if other.get("pets") != me["pets"]:
         score -= 10
-        reasons.append("отношение к животным")
+        reasons.append(("r_pets", {}))
     if me["city"] and other.get("city") != me["city"]:
         score -= 20
-        reasons.append("другой город")
+        reasons.append(("r_city", {}))
+    if me["languages"] and other.get("languages"):  # old profiles have no languages: no penalty
+        if set(me["languages"]) & set(other["languages"]):
+            reasons.append(("r_language_same", {}))
+        else:
+            score -= 15
+            reasons.append(("r_language_none", {}))
     return max(0, round(score)), reasons
 
 
@@ -467,13 +498,20 @@ def matches(req):
         "smoking": boolean(q.get("smoking", False)),
         "pets": boolean(q.get("pets", False)),
         "city": q.get("city", ""),
+        "languages": spoken_languages(q.get("languages", "")),
     }
+    wanted_gender = q.get("gender", "")  # "" = any
+    if wanted_gender and wanted_gender not in GENDERS:
+        raise ApiError(400, "bad_gender")
     if me["sleep"] not in SLEEP or me["cleanliness"] not in CLEAN or me["social"] not in SOCIAL:
-        raise ApiError(400, "Неверные параметры анкеты.")
+        raise ApiError(400, "bad_profile")
     result = []
     for person in read_all(tbl("roommates").scan):
+        if wanted_gender and person.get("gender") != wanted_gender:
+            continue
         score, reasons = compatibility(me, person)
-        result.append({**person, "compatibility": score, "reasons": reasons})
+        result.append({**localize(person, req.lang), "compatibility": score,
+                       "reasons": [translate(req.lang, code, **params) for code, params in reasons]})
     result.sort(key=lambda r: r["compatibility"], reverse=True)
     return respond(200, result)
 
@@ -484,13 +522,13 @@ def matches(req):
 def create_inquiry(req):
     b = req.body
     listing_id = text(b.get("listing_id"), 40, required=True, field="listing_id")
-    name = text(b.get("name"), 80, required=True, min_len=2, field="имя")
-    contact = text(b.get("contact"), 120, required=True, min_len=5, field="контакт")
-    message = text(b.get("message"), 500, field="сообщение")
+    name = text(b.get("name"), 80, required=True, min_len=2, field="name")
+    contact = text(b.get("contact"), 120, required=True, min_len=5, field="contact")
+    message = text(b.get("message"), 500, field="message")
     if not tbl("listings").get_item(Key={"id": listing_id}).get("Item"):
-        raise ApiError(404, "Объявление не найдено.")
+        raise ApiError(404, "listing_not_found")
     if hit_limit(f"write-{client_key(req)}", WRITE_IP_HOURLY_LIMIT, 3600):
-        raise ApiError(429, "Слишком много заявок с вашего адреса, попробуйте через час.")
+        raise ApiError(429, "too_many_inquiries")
     created = now_iso()
     tbl("inquiries").put_item(Item={
         "listing_id": listing_id,
@@ -589,15 +627,15 @@ def sanitize_filters(raw, known_cities):
 
 
 def ai_assistant(req):
-    prompt = text(req.body.get("prompt"), MAX_PROMPT, required=True, min_len=3, field="вопрос")
+    prompt = text(req.body.get("prompt"), MAX_PROMPT, required=True, min_len=3, field="prompt")
     if not ai.api_key():
-        raise ApiError(503, "ИИ не настроен: ключ Gemini не задан в SSM Parameter Store.")
+        raise ApiError(503, "ai_not_configured")
     if hit_limit(f"ai-{client_key(req)}", AI_IP_HOURLY_LIMIT, 3600):
         metric("AiRateLimited", 1)
-        raise ApiError(429, "Лимит вопросов к ИИ с вашего адреса исчерпан, попробуйте через час.")
+        raise ApiError(429, "ai_user_limit")
     if hit_limit("ai-global", AI_DAILY_LIMIT, 86400):
         metric("AiRateLimited", 1)
-        raise ApiError(429, "Дневной лимит ИИ для сервиса исчерпан, попробуйте завтра.")
+        raise ApiError(429, "ai_daily_limit")
 
     rows = load_listings()
     rows.sort(key=lambda r: r["price"])
@@ -610,7 +648,7 @@ def ai_assistant(req):
         result = ai.ask(prompt, catalog)
     except ai.AiError as exc:
         metric("AiErrors", 1)
-        raise ApiError(exc.status, exc.message)
+        raise ApiError(exc.status, exc.code, **exc.params)
     latency = round((time.time() - started) * 1000)
     metric("AiLatencyMs", latency, "Milliseconds")
 
@@ -622,7 +660,7 @@ def ai_assistant(req):
             seen.add(lid)
     return respond(200, {
         "answer": str(result.get("answer", "")).strip()[:2000],
-        "listings": [by_id[i] for i in ids[:6]],
+        "listings": [localize(by_id[i], req.lang) for i in ids[:6]],
         "filters": sanitize_filters(result.get("filters"), {r["city"] for r in rows}),
         "off_topic": bool(result.get("off_topic", False)),
         "model": ai.MODEL,
@@ -655,7 +693,9 @@ ROUTES = [
 def handler(event, context=None):
     started = time.time()
     method, path, status = "?", event.get("rawPath", "?"), 500
+    lang = DEFAULT_LANG
     try:
+        lang = pick_lang({k.lower(): v for k, v in (event.get("headers") or {}).items()}.get("accept-language"))
         req = Request(event)
         method = req.method
         if method == "OPTIONS":
@@ -670,16 +710,16 @@ def handler(event, context=None):
                 path_known = True
                 if route_method == method:
                     if REQUIRE_AUTH and fn in PROTECTED and not req.user.get("sub"):
-                        raise ApiError(401, "Войдите в аккаунт, чтобы выполнить это действие.")
+                        raise ApiError(401, "login_required")
                     result = fn(req, **found.groupdict())
                     break
             if result is None:
-                raise ApiError(405 if path_known else 404, "Метод не поддерживается." if path_known else "Не найдено.")
+                raise ApiError(405, "method_not_allowed") if path_known else ApiError(404, "not_found")
     except ApiError as exc:
-        result = respond(exc.status, {"error": exc.message})
+        result = respond(exc.status, {"error": translate(lang, exc.code, **exc.params)})
     except Exception:
         traceback.print_exc()
-        result = respond(500, {"error": "Внутренняя ошибка сервера."})
+        result = respond(500, {"error": translate(lang, "internal")})
     status = result["statusCode"]
     print(json.dumps({"type": "access", "method": method, "path": path, "status": status,
                       "ms": round((time.time() - started) * 1000)}))

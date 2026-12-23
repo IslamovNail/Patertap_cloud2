@@ -135,14 +135,14 @@ sequenceDiagram
 ## 5. Структура репозитория
 
 ```
-backend/            код Lambda: app.py (API, фильтры), ai.py (Gemini), prompts/system_prompt.txt
-frontend/           статический сайт: index.html, style.css, app.js
+backend/            код Lambda: app.py (API, фильтры), ai.py (Gemini), i18n.py (тексты на 3 языках), prompts/system_prompt.txt
+frontend/           статический сайт: index.html, style.css, app.js, i18n.js (тексты на 3 языках)
 data/               демо-данные: listings.json (42), roommates.json (12)
 terraform/
   bootstrap/        S3-бакет для state (запускается 1 раз)
-  modules/          database, backend, frontend, monitoring
+  modules/          database, backend, frontend, auth, monitoring
   envs/dev, prod/   корневые конфигурации окружений, у каждого свой state
-tests/              pytest + moto, 27 тест-кейсов
+tests/              pytest + moto, 32 тест-кейса
 loadtest/           замер p50/p95 (latency.py), результаты в loadtest/results/
 eval/               25 запросов для оценки ИИ, run_eval.py, score.py
 scripts/            local_server.py — запуск всего сайта локально без AWS
@@ -173,8 +173,8 @@ docs/               архитектура, безопасность, требо
 
 | Таблица | Ключ | Индексы и TTL | Поля |
 |---|---|---|---|
-| `listings` | `id` (S) | GSI `city-price-index`: `city` (S) + `price` (N) | title, city, district, type, price, rooms, area_m2, walk_min, university, furnished, pets, internet, utilities_included, available_from, description, created_at |
-| `roommates` | `id` (S) | — | name, city, budget, sleep, cleanliness, social, smoking, pets, bio, created_at |
+| `listings` | `id` (S) | GSI `city-price-index`: `city` (S) + `price` (N) | title, city, district, type, price, rooms, area_m2, walk_min, university, furnished, pets, internet, utilities_included, available_from, description, created_at; в демо-данных ещё переводы title_kk, title_en, description_kk, description_en |
+| `roommates` | `id` (S) | — | name, gender (male/female), languages (список: kk, ru, en), city, budget, sleep, cleanliness, social, smoking, pets, bio, created_at; в демо-данных ещё bio_kk, bio_en |
 | `inquiries` | `listing_id` (S) + `created_at` (S) | TTL `expires_at` (90 дней) | name, contact, message |
 | `usage` | `pk` (S) | TTL `expires_at` | hits — счётчики лимитов |
 
@@ -191,7 +191,9 @@ docs/               архитектура, безопасность, требо
 | POST | `/api/listings` | новое объявление |
 | GET/POST | `/api/roommates` | анкеты соседей |
 |  |  | **POST-маршруты (`listings`, `roommates`, `inquiries`, `ai`) требуют входа через Cognito; все GET открыты** |
-| GET | `/api/matches` | рейтинг совместимости |
+| GET | `/api/matches` | рейтинг совместимости: `budget, sleep, cleanliness, social, smoking, pets, city`, `gender` — пол соседа (фильтр), `languages` — мои языки |
 | POST | `/api/inquiries` | заявка владельцу |
 | GET | `/api/stats` | статистика |
 | POST | `/api/ai` | ИИ-помощник |
+
+Язык ответа (тексты ошибок, причины совместимости, демо-объявления) выбирается по заголовку `Accept-Language`: `kk`, `ru` или `en`, по умолчанию `ru`. Тексты API лежат в `backend/i18n.py`, тексты сайта — в `frontend/i18n.js`.
