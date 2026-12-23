@@ -142,7 +142,7 @@ terraform/
   bootstrap/        S3-бакет для state (запускается 1 раз)
   modules/          database, backend, frontend, auth, monitoring
   envs/dev, prod/   корневые конфигурации окружений, у каждого свой state
-tests/              pytest + moto, 32 тест-кейса
+tests/              pytest + moto, 33 тест-кейса
 loadtest/           замер p50/p95 (latency.py), результаты в loadtest/results/
 eval/               25 запросов для оценки ИИ, run_eval.py, score.py
 scripts/            local_server.py — запуск всего сайта локально без AWS

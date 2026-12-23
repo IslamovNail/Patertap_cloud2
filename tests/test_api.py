@@ -294,3 +294,8 @@ def test_tc32_every_text_has_three_languages(aws):
     assert all(row[f"bio_{lang}"] for row in ROOMMATES for lang in ("kk", "en"))
     _, found = call("GET", "/api/listings", {"q": "balcony"}, lang="en")  # search works in every language
     assert found["total"] == len([l for l in LISTINGS if "balcony" in l["title_en"].lower()]) > 0
+
+
+def test_tc33_ai_reminder_exists_in_every_language():
+    for reminder in ("Перед оплатой проверьте", "Төлем жасамас бұрын", "before paying"):
+        assert reminder in ai.SYSTEM_PROMPT
