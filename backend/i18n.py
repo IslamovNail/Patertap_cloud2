@@ -37,6 +37,7 @@ MESSAGES = {
     "ai_upstream": ("Ошибка Gemini ({status}).", "Gemini қатесі ({status}).", "Gemini error ({status})."),
     "ai_timeout": ("ИИ не ответил вовремя, попробуйте ещё раз.", "ЖИ уақытында жауап бермеді, қайталап көріңіз.", "The AI did not answer in time, try again."),
     "ai_bad_output": ("ИИ вернул некорректный ответ, переформулируйте вопрос.", "ЖИ қате жауап қайтарды, сұрақты басқаша қойып көріңіз.", "The AI returned a broken answer, try rephrasing."),
+    "ai_reminder": ("Перед оплатой проверьте собственника и договор.", "Төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.", "Check the owner and the contract before paying."),
     # roommate matching: why the score is what it is
     "r_budget_same": ("бюджет совпадает", "бюджет сәйкес келеді", "budget matches"),
     "r_budget_diff": ("бюджет отличается на {percent}%", "бюджет айырмасы {percent}%", "budget differs by {percent}%"),
@@ -81,6 +82,22 @@ def pick_lang(accept_language):
     """'kk-KZ,ru;q=0.9' -> 'kk'. The first language wins; anything unsupported -> Russian."""
     first = (accept_language or "").split(",")[0].split(";")[0].strip().lower()[:2]
     return first if first in LANGS else DEFAULT_LANG
+
+
+def text_lang(text):
+    """Language of a written answer: Kazakh-only letters -> kk, other Cyrillic -> ru, otherwise en."""
+    low = text.lower()
+    if any(c in "әғқңөұүһі" for c in low):
+        return "kk"
+    return "ru" if any("а" <= c <= "я" for c in low) else "en"
+
+
+def with_reminder(answer):
+    """Add the payment reminder in the language of the answer (the model sometimes mixed languages)."""
+    for reminder in MESSAGES["ai_reminder"]:
+        answer = answer.replace(reminder, "")
+    answer = answer.strip()
+    return f"{answer} {translate(text_lang(answer), 'ai_reminder')}".strip()
 
 
 def translate(lang, code, **params):
