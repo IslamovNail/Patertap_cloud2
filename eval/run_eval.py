@@ -8,7 +8,9 @@ then run: python eval/score.py
 """
 import argparse
 import csv
+import getpass
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -17,9 +19,19 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
-def ask(base, prompt):
+def get_token():
+    """Cognito ID token (valid for 60 minutes). It is never saved to disk."""
+    token = os.environ.get("PATERTAP_TOKEN") or getpass.getpass("Вставьте id_token (ввод не виден): ")
+    token = token.strip().strip("'\"")
+    if token.count(".") != 2:
+        raise SystemExit("Это не id_token. Как его получить, написано в eval/README.md.")
+    return token
+
+
+def ask(base, prompt, token):
     req = urllib.request.Request(base + "/api/ai", data=json.dumps({"prompt": prompt}).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": "patertap-eval"})
+                                 headers={"Content-Type": "application/json", "User-Agent": "patertap-eval",
+                                          "Authorization": f"Bearer {token}"})
     started = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
@@ -36,9 +48,12 @@ def main():
     args = ap.parse_args()
     base = args.url.rstrip("/")
     queries = list(csv.DictReader((HERE / "queries.csv").open(encoding="utf-8")))
+    token = get_token()
     rows = []
     for q in queries:
-        status, body, ms = ask(base, q["query"])
+        status, body, ms = ask(base, q["query"], token)
+        if status == 401:
+            raise SystemExit("Вход не принят: id_token истёк или скопирован не полностью. Войдите на сайт заново.")
         rows.append({
             **q,
             "http_status": status,

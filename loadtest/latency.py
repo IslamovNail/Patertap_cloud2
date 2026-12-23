@@ -11,8 +11,10 @@ Put these files in the repo: they are the evidence for chapter 8.
 import argparse
 import concurrent.futures as cf
 import csv
+import getpass
 import json
 import math
+import os
 import random
 import statistics
 import time
@@ -43,6 +45,18 @@ AI_PROMPTS = [
 ]
 
 
+TOKEN = ""  # Cognito ID token, only for the ai scenario
+
+
+def get_token():
+    """Cognito ID token (valid for 60 minutes). It is never saved to disk."""
+    token = os.environ.get("PATERTAP_TOKEN") or getpass.getpass("Вставьте id_token (ввод не виден): ")
+    token = token.strip().strip("'\"")
+    if token.count(".") != 2:
+        raise SystemExit("Это не id_token. Как его получить, написано в eval/README.md.")
+    return token
+
+
 def percentile(values, p):
     """Nearest-rank percentile."""
     ordered = sorted(values)
@@ -56,8 +70,10 @@ def one_request(base, scenario, i):
     else:
         path, body, method = random.choice(CATALOG_PATHS), None, "GET"
     path = urllib.parse.quote(path, safe="/?=&,")
-    req = urllib.request.Request(base + path, data=body, method=method,
-                                 headers={"Content-Type": "application/json", "User-Agent": "patertap-latency-test"})
+    headers = {"Content-Type": "application/json", "User-Agent": "patertap-latency-test"}
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request(base + path, data=body, method=method, headers=headers)
     started = time.perf_counter()
     status, error = 0, ""
     try:
@@ -83,6 +99,9 @@ def main():
     ap.add_argument("--warmup", type=int, default=3, help="requests before measuring (cold start excluded)")
     args = ap.parse_args()
     base = args.url.rstrip("/")
+    if args.scenario == "ai":  # /api/ai needs a signed-in user, see eval/README.md
+        global TOKEN
+        TOKEN = get_token()
 
     for w in range(args.warmup):
         one_request(base, "catalog", w)
