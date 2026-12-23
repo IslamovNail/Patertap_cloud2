@@ -28,9 +28,9 @@ from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 import ai
-from i18n import DEFAULT_LANG, localize, pick_lang, translate
+from i18n import DEFAULT_LANG, localize, pick_lang, translate, with_reminder
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ENVIRONMENT = os.environ.get("ENVIRONMENT", "local")
 REGION = os.environ.get("AWS_REGION", "eu-central-1")
 
@@ -658,8 +658,9 @@ def ai_assistant(req):
         if lid in by_id and lid not in seen:  # drop hallucinated ids
             ids.append(lid)
             seen.add(lid)
+    answer = str(result.get("answer", "")).strip()[:2000]
     return respond(200, {
-        "answer": str(result.get("answer", "")).strip()[:2000],
+        "answer": with_reminder(answer) if ids else answer,
         "listings": [localize(by_id[i], req.lang) for i in ids[:6]],
         "filters": sanitize_filters(result.get("filters"), {r["city"] for r in rows}),
         "off_topic": bool(result.get("off_topic", False)),

@@ -296,6 +296,15 @@ def test_tc32_every_text_has_three_languages(aws):
     assert found["total"] == len([l for l in LISTINGS if "balcony" in l["title_en"].lower()]) > 0
 
 
-def test_tc33_ai_reminder_exists_in_every_language():
-    for reminder in ("Перед оплатой проверьте", "Төлем жасамас бұрын", "before paying"):
-        assert reminder in ai.SYSTEM_PROMPT
+@pytest.mark.parametrize("written,shown", [
+    ("Подойдёт L001. Check the owner and the contract before paying.",
+     "Подойдёт L001. Перед оплатой проверьте собственника и договор."),
+    ("L001 сәйкес келеді.", "L001 сәйкес келеді. Төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз."),
+    ("L001 fits.", "L001 fits. Check the owner and the contract before paying."),
+])
+def test_tc33_ai_reminder_is_in_the_language_of_the_answer(aws, monkeypatch, written, shown):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(ai, "_post", _fake_gemini({"answer": written, "listing_ids": ["L001"], "off_topic": False}))
+    assert call("POST", "/api/ai", body={"prompt": "вопрос"})[1]["answer"] == shown
+    monkeypatch.setattr(ai, "_post", _fake_gemini({"answer": "Не могу помочь.", "listing_ids": [], "off_topic": True}))
+    assert call("POST", "/api/ai", body={"prompt": "вопрос"}, ip="5.5.5.5")[1]["answer"] == "Не могу помочь."
