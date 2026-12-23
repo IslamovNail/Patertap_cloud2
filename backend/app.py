@@ -30,7 +30,7 @@ from botocore.exceptions import ClientError
 import ai
 from i18n import DEFAULT_LANG, localize, pick_lang, translate
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ENVIRONMENT = os.environ.get("ENVIRONMENT", "local")
 REGION = os.environ.get("AWS_REGION", "eu-central-1")
 
