@@ -2,17 +2,14 @@
 const API = (window.API_BASE || "") + "/api";
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-const TYPE = { room: "Комната", apartment: "Квартира", studio: "Студия", bed: "Койко-место" };
-const SLEEP = { early: "жаворонок", late: "сова" };
-const CLEAN = { tidy: "аккуратный", moderate: "средне", messy: "беспорядок" };
-const SOCIAL = { quiet: "тихий", moderate: "средне", social: "общительный" };
+const typeName = (type) => t("type_" + type);
 const PAGE = 12;
 let META = { cities: [], districts: {}, universities: {} };
 let offset = 0;
 let timer = null;
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = (n) => Number(n).toLocaleString("ru-RU") + " ₸";
+const money = (n) => Number(n).toLocaleString(LOCALES[LANG]) + " ₸";
 
 /* ------------------------------------------------------------ auth: Amazon Cognito, Authorization Code + PKCE */
 const AUTH = { cfg: null };
@@ -36,7 +33,7 @@ function currentUser() {
   try {
     const c = jwtClaims(token);
     if (c.exp * 1000 < Date.now() + 30000) { LS.del("id_token"); return null; } // expired: sign in again
-    return { token, email: c.email || "аккаунт" };
+    return { token, email: c.email || t("account") };
   } catch { LS.del("id_token"); return null; }
 }
 
@@ -57,7 +54,7 @@ async function login() {
 async function finishLogin(params) {
   const code = params.get("code"), state = params.get("state");
   history.replaceState(null, "", location.pathname + (SS.get("return_search") || ""));
-  if (!code || state !== SS.get("pkce_state")) throw new Error("Вход не завершён, попробуйте ещё раз.");
+  if (!code || state !== SS.get("pkce_state")) throw new Error(t("login_cancelled"));
   const res = await fetch(AUTH.cfg.domain + "/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -68,7 +65,7 @@ async function finishLogin(params) {
   });
   SS.del("pkce_verifier");
   SS.del("pkce_state");
-  if (!res.ok) throw new Error("Не удалось войти, попробуйте ещё раз.");
+  if (!res.ok) throw new Error(t("login_failed"));
   LS.set("id_token", (await res.json()).id_token);
 }
 
@@ -87,10 +84,10 @@ function renderAuth() {
 }
 
 /** true = the action must stop because the user is not signed in */
-function needLogin(what) {
+function needLogin(messageKey) {
   if (!AUTH.cfg || currentUser()) return false;
   renderAuth();
-  toast(`Войдите, чтобы ${what}`, true);
+  toast(t(messageKey), true);
   $("#login-btn").focus();
   return true;
 }
@@ -108,6 +105,7 @@ async function api(path, options = {}) {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      "Accept-Language": LANG, // the API answers in the language of the site
       ...(user ? { Authorization: "Bearer " + user.token } : {}),
       ...(options.headers || {}),
     },
@@ -116,25 +114,26 @@ async function api(path, options = {}) {
   if (res.status === 401) {
     LS.del("id_token");
     renderAuth();
-    throw new Error((data && data.error) || "Войдите в аккаунт, чтобы выполнить это действие.");
+    throw new Error((data && data.error) || t("need_login"));
   }
-  if (!res.ok) throw new Error((data && data.error) || `Ошибка ${res.status}`);
+  if (!res.ok) throw new Error((data && data.error) || t("error_status", { status: res.status }));
   return data;
 }
 
 function toast(text, isError = false) {
-  const t = $("#toast");
-  t.textContent = text;
-  t.className = "toast show" + (isError ? " err" : "");
-  clearTimeout(t._h);
-  t._h = setTimeout(() => (t.className = "toast"), 3500);
+  const box = $("#toast");
+  box.textContent = text;
+  box.className = "toast show" + (isError ? " err" : "");
+  clearTimeout(box._h);
+  box._h = setTimeout(() => (box.className = "toast"), 3500);
 }
 
 function formJSON(form) {
   const out = {};
   for (const el of form.elements) {
     if (!el.name) continue;
-    if (el.type === "checkbox") out[el.name] = el.checked;
+    if ("multi" in el.dataset) { out[el.name] ??= []; if (el.checked) out[el.name].push(el.value); }
+    else if (el.type === "checkbox") out[el.name] = el.checked;
     else if (el.type === "number") { if (el.value !== "") out[el.name] = Number(el.value); }
     else if (el.value !== "") out[el.name] = el.value.trim();
   }
@@ -162,7 +161,7 @@ function renderDistricts(selected = []) {
   const list = city ? META.districts[city] || [] : [];
   box.innerHTML = list.length
     ? list.map((d) => `<label><input type="checkbox" name="district" value="${esc(d)}" ${selected.includes(d.toLowerCase()) ? "checked" : ""}>${esc(d)}</label>`).join("")
-    : "<em>Выберите город</em>";
+    : `<em>${t("choose_city")}</em>`;
   const unis = city ? META.universities[city] || [] : [...new Set(Object.values(META.universities).flat())].sort();
   const sel = $("#filters [name=university]");
   const current = sel.value;
@@ -205,31 +204,28 @@ function writeFilters(p) {
 
 function updateWalk() {
   const v = Number($("#filters [name=max_walk]").value);
-  $("#walk-out").textContent = v >= 60 ? "любое" : `до ${v} мин`;
+  $("#walk-out").textContent = v >= 60 ? t("walk_any") : t("walk_up_to", { n: v });
 }
 
 function renderChips(p) {
-  const names = { q: "поиск", city: "город", district: "район", min_price: "от", max_price: "до", type: "тип", rooms_min: "комнат от",
-    rooms_max: "комнат до", area_min: "площадь от", university: "рядом с", max_walk: "пешком до", available_by: "заезд до",
-    furnished: "мебель", pets: "животные", internet: "интернет", utilities_included: "коммуналка вкл." };
   $("#chips").innerHTML = [...p.entries()].filter(([k]) => k !== "sort")
-    .map(([k, v]) => `<span class="chip">${esc(names[k] || k)}${v === "1" ? "" : ": " + esc(k === "type" ? v.split(",").map((t) => TYPE[t]).join(", ") : v)}</span>`).join("");
+    .map(([k, v]) => `<span class="chip">${esc(t("chip_" + k))}${v === "1" ? "" : ": " + esc(k === "type" ? v.split(",").map(typeName).join(", ") : v)}</span>`).join("");
 }
 
 function card(l) {
   const tags = [
-    `<span class="tag">${esc(TYPE[l.type] || l.type)}</span>`,
-    `<span class="tag">${l.rooms} комн · ${l.area_m2} м²</span>`,
-    `<span class="tag">${l.walk_min} мин до ${esc(l.university)}</span>`,
-    l.furnished ? '<span class="tag ok">мебель</span>' : "",
-    l.pets ? '<span class="tag ok">животные</span>' : "",
-    l.internet ? '<span class="tag ok">интернет</span>' : "",
-    l.utilities_included ? '<span class="tag ok">коммуналка вкл.</span>' : "",
+    `<span class="tag">${esc(typeName(l.type))}</span>`,
+    `<span class="tag">${t("rooms_area", { rooms: l.rooms, area: l.area_m2 })}</span>`,
+    `<span class="tag">${esc(t("walk_to", { n: l.walk_min, u: l.university }))}</span>`,
+    l.furnished ? `<span class="tag ok">${t("chip_furnished")}</span>` : "",
+    l.pets ? `<span class="tag ok">${t("chip_pets")}</span>` : "",
+    l.internet ? `<span class="tag ok">${t("chip_internet")}</span>` : "",
+    l.utilities_included ? `<span class="tag ok">${t("chip_utilities_included")}</span>` : "",
   ].join("");
   return `<article class="listing" data-id="${esc(l.id)}">
-    <div class="price">${money(l.price)}<span class="muted small"> /мес</span></div>
+    <div class="price">${money(l.price)}<span class="muted small"> ${t("per_month")}</span></div>
     <div class="title">${esc(l.title)}</div>
-    <div class="muted small">${esc(l.city)}, ${esc(l.district)} · с ${esc(l.available_from)} · <span class="id">${esc(l.id)}</span></div>
+    <div class="muted small">${esc(l.city)}, ${esc(l.district)} · ${esc(t("free_from", { date: l.available_from }))} · <span class="id">${esc(l.id)}</span></div>
     <div class="tags">${tags}</div>
   </article>`;
 }
@@ -243,14 +239,16 @@ async function loadListings(reset = true) {
   }
   p.set("limit", PAGE);
   p.set("offset", offset);
-  $("#res-count").textContent = "Загрузка…";
+  $("#res-count").textContent = t("loading");
   try {
     const data = await api("/listings?" + p);
     const html = data.items.map(card).join("");
-    if (reset) $("#grid").innerHTML = html || '<p class="muted">Ничего не найдено. Попробуйте ослабить фильтры или спросите ИИ-помощника.</p>';
+    if (reset) $("#grid").innerHTML = html || `<p class="muted">${t("nothing")}</p>`;
     else $("#grid").insertAdjacentHTML("beforeend", html);
     offset += data.items.length;
-    $("#res-count").textContent = `Найдено: ${data.total}` + (data.price_range ? ` · от ${money(data.price_range[0])} до ${money(data.price_range[1])}` : "");
+    $("#res-count").textContent = data.price_range
+      ? t("found_range", { n: data.total, min: money(data.price_range[0]), max: money(data.price_range[1]) })
+      : t("found", { n: data.total });
     $("#more").classList.toggle("hidden", offset >= data.total);
   } catch (e) {
     $("#res-count").textContent = "";
@@ -278,11 +276,11 @@ async function openListing(id) {
   try {
     const l = await api("/listings/" + encodeURIComponent(id));
     $("#dlg-body").innerHTML = `<h2>${esc(l.title)}</h2>
-      <p class="price" style="font-size:22px;font-weight:700">${money(l.price)} <span class="muted small">/мес</span></p>
-      <p>${esc(l.city)}, ${esc(l.district)} · ${esc(TYPE[l.type])} · ${l.rooms} комн · ${l.area_m2} м²</p>
-      <p>${l.walk_min} мин пешком до ${esc(l.university)} · свободно с ${esc(l.available_from)}</p>
+      <p class="price" style="font-size:22px;font-weight:700">${money(l.price)} <span class="muted small">${t("per_month")}</span></p>
+      <p>${esc(l.city)}, ${esc(l.district)} · ${esc(typeName(l.type))} · ${t("rooms_area", { rooms: l.rooms, area: l.area_m2 })}</p>
+      <p>${esc(t("walk_to_long", { n: l.walk_min, u: l.university }))} · ${esc(t("free_from_long", { date: l.available_from }))}</p>
       <p>${esc(l.description)}</p>
-      <p class="muted small">ID ${esc(l.id)}. Перед оплатой проверьте собственника и договор.</p>`;
+      <p class="muted small">${esc(t("listing_warning", { id: l.id }))}</p>`;
     $("#inq-form").elements.listing_id.value = l.id;
     $("#dlg").showModal();
   } catch (e) { toast(e.message, true); }
@@ -294,34 +292,39 @@ document.addEventListener("click", (e) => {
 $("#dlg-close").addEventListener("click", () => $("#dlg").close());
 $("#inq-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (needLogin("отправить заявку")) return;
+  if (needLogin("need_login_inquiry")) return;
   const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true;
   try {
     await api("/inquiries", { method: "POST", body: JSON.stringify(formJSON(e.target)) });
     e.target.reset();
     $("#dlg").close();
-    toast("Заявка отправлена владельцу");
+    toast(t("inquiry_sent"));
   } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
 });
 
 /* ------------------------------------------------------------ AI */
 let aiFilters = null;
+let aiResult = null;
 const aiText = $("#ai-form textarea");
 aiText.addEventListener("input", () => ($("#ai-count").textContent = `${aiText.value.length}/500`));
 $$(".chip-btn").forEach((b) => b.addEventListener("click", () => { aiText.value = b.textContent; aiText.dispatchEvent(new Event("input")); }));
+function renderAiResult() {
+  $("#ai-meta").textContent = t("ai_meta", { model: aiResult.model, s: (aiResult.latency_ms / 1000).toFixed(1) });
+  $("#ai-grid").innerHTML = aiResult.listings.map(card).join("");
+}
 $("#ai-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (needLogin("спросить ИИ-помощника")) return;
-  const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true; btn.textContent = "Думаю…";
+  if (needLogin("need_login_ai")) return;
+  const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true; btn.textContent = t("thinking");
   try {
     const r = await api("/ai", { method: "POST", body: JSON.stringify({ prompt: aiText.value.trim() }) });
     $("#ai-out").classList.remove("hidden");
     $("#ai-answer").textContent = r.answer;
-    $("#ai-meta").textContent = `Модель ${r.model} · ${(r.latency_ms / 1000).toFixed(1)} с`;
-    $("#ai-grid").innerHTML = r.listings.map(card).join("");
+    aiResult = r;
+    renderAiResult();
     aiFilters = r.filters && Object.keys(r.filters).length ? r.filters : null;
     $("#ai-apply").classList.toggle("hidden", !aiFilters);
-  } catch (err) { toast(err.message, true); } finally { btn.disabled = false; btn.textContent = "Спросить"; }
+  } catch (err) { toast(err.message, true); } finally { btn.disabled = false; btn.textContent = t("ask"); }
 });
 $("#ai-apply").addEventListener("click", () => {
   const f = aiFilters, p = new URLSearchParams();
@@ -336,30 +339,45 @@ $("#ai-apply").addEventListener("click", () => {
 });
 
 /* ------------------------------------------------------------ roommates */
+function traits(r) {
+  return [
+    t("sleep_" + r.sleep),
+    t("traits_clean", { v: t("clean_" + r.cleanliness).toLowerCase() }),
+    t("traits_social", { v: t("social_" + r.social).toLowerCase() }),
+    r.smoking ? t("smokes") : "",
+    r.pets ? t("has_pet") : "",
+  ].filter(Boolean).join(", ");
+}
+
 $("#match-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const p = new URLSearchParams();
   const fd = new FormData(e.target);
-  for (const [k, v] of fd.entries()) if (v !== "") p.set(k, v);
+  for (const k of new Set(fd.keys())) {
+    const v = fd.getAll(k).filter(Boolean).join(",");
+    if (v) p.set(k, v);
+  }
   try {
     const rows = await api("/matches?" + p);
     $("#match-list").innerHTML = rows.map((r) => {
       const color = r.compatibility >= 75 ? "var(--ok)" : r.compatibility >= 50 ? "var(--warn)" : "var(--bad)";
       return `<div class="person"><div class="score" style="background:${color}">${r.compatibility}%</div><div>
-        <b>${esc(r.name)}</b> <span class="muted small">· ${esc(r.city)} · бюджет ${money(r.budget)}</span>
-        <div class="small">${esc(SLEEP[r.sleep])}, ${esc(CLEAN[r.cleanliness])}, ${esc(SOCIAL[r.social])}${r.smoking ? ", курит" : ""}${r.pets ? ", с питомцем" : ""}</div>
+        <b>${esc(r.name)}</b> <span class="muted small">· ${esc(r.city)} · ${t("budget_of", { sum: money(r.budget) })}</span>
+        <div class="tags">${r.gender ? `<span class="tag ok">${t("gender")}: ${esc(t("gender_" + r.gender).toLowerCase())}</span>` : ""}
+          ${(r.languages || []).map((code) => `<span class="tag">${esc(t("lang_" + code))}</span>`).join("")}</div>
+        <div class="small">${esc(traits(r))}</div>
         <div class="muted small">${esc(r.bio)}</div>
         <div class="muted small">${r.reasons.map(esc).join(" · ")}</div></div></div>`;
-    }).join("") || '<p class="muted">Анкет пока нет.</p>';
+    }).join("") || `<p class="muted">${t("no_profiles")}</p>`;
   } catch (err) { toast(err.message, true); }
 });
 $("#rm-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (needLogin("сохранить анкету")) return;
+  if (needLogin("need_login_profile")) return;
   try {
     await api("/roommates", { method: "POST", body: JSON.stringify(formJSON(e.target)) });
     e.target.reset();
-    toast("Анкета сохранена");
+    toast(t("profile_saved"));
     $("#match-form").requestSubmit();
   } catch (err) { toast(err.message, true); }
 });
@@ -367,12 +385,12 @@ $("#rm-form").addEventListener("submit", async (e) => {
 /* ------------------------------------------------------------ add listing */
 $("#add-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (needLogin("опубликовать объявление")) return;
+  if (needLogin("need_login_listing")) return;
   const btn = e.submitter || e.target.querySelector("button:not([type=button])"); btn.disabled = true;
   try {
     const l = await api("/listings", { method: "POST", body: JSON.stringify(formJSON(e.target)) });
     e.target.reset();
-    toast(`Опубликовано: ${l.id}`);
+    toast(t("published", { id: l.id }));
     await loadMeta();
     openTab("catalog");
     loadListings(true);
@@ -384,23 +402,37 @@ async function loadStats() {
   try {
     const s = await api("/stats");
     const max = Math.max(1, ...s.districts.map((d) => d.avg_price));
-    const maxType = Math.max(1, ...s.types.map((t) => t.avg_price));
-    $("#stats").innerHTML = `<h2>Статистика каталога</h2>
+    const maxType = Math.max(1, ...s.types.map((x) => x.avg_price));
+    $("#stats").innerHTML = `<h2>${t("stats_title")}</h2>
       <div class="kpis">
-        <div class="kpi"><span class="muted small">Объявлений</span><b>${s.listings}</b></div>
-        <div class="kpi"><span class="muted small">Средняя цена</span><b>${money(s.avg_price)}</b></div>
-        <div class="kpi"><span class="muted small">Диапазон</span><b style="font-size:16px">${money(s.min_price)} – ${money(s.max_price)}</b></div>
-        <div class="kpi"><span class="muted small">Анкет соседей</span><b>${s.roommates}</b></div>
-        <div class="kpi"><span class="muted small">Заявок владельцам</span><b>${s.inquiries}</b></div>
+        <div class="kpi"><span class="muted small">${t("st_listings")}</span><b>${s.listings}</b></div>
+        <div class="kpi"><span class="muted small">${t("st_avg")}</span><b>${money(s.avg_price)}</b></div>
+        <div class="kpi"><span class="muted small">${t("st_range")}</span><b style="font-size:16px">${money(s.min_price)} – ${money(s.max_price)}</b></div>
+        <div class="kpi"><span class="muted small">${t("st_roommates")}</span><b>${s.roommates}</b></div>
+        <div class="kpi"><span class="muted small">${t("st_inquiries")}</span><b>${s.inquiries}</b></div>
       </div>
-      <h3>Средняя цена по районам</h3>
+      <h3>${t("st_by_district")}</h3>
       <div class="bars">${s.districts.map((d) => `<div class="bar"><span>${esc(d.city)}, ${esc(d.district)} (${d.count})</span>
         <div style="width:${(d.avg_price / max) * 100}%"></div><span>${money(d.avg_price)}</span></div>`).join("")}</div>
-      <h3>По типу жилья</h3>
-      <div class="bars">${s.types.map((t) => `<div class="bar"><span>${esc(TYPE[t.type] || t.type)} (${t.count})</span>
-        <div style="width:${(t.avg_price / maxType) * 100}%"></div><span>${money(t.avg_price)}</span></div>`).join("")}</div>`;
+      <h3>${t("st_by_type")}</h3>
+      <div class="bars">${s.types.map((x) => `<div class="bar"><span>${esc(typeName(x.type))} (${x.count})</span>
+        <div style="width:${(x.avg_price / maxType) * 100}%"></div><span>${money(x.avg_price)}</span></div>`).join("")}</div>`;
   } catch (e) { $("#stats").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
 }
+
+/* ------------------------------------------------------------ language switch: redraw what app.js has rendered */
+document.addEventListener("langchange", async () => {
+  renderAuth();
+  updateWalk();
+  renderDistricts(new FormData($("#filters")).getAll("district").map((d) => d.toLowerCase()));
+  loadListings(true);
+  if ($("#match-list").children.length) $("#match-form").requestSubmit();
+  if ($("#tab-stats").classList.contains("active")) loadStats();
+  if (aiResult) {
+    try { aiResult.listings = await Promise.all(aiResult.listings.map((l) => api("/listings/" + encodeURIComponent(l.id)))); } catch { /* keep the old texts */ }
+    renderAiResult();
+  }
+});
 
 /* ------------------------------------------------------------ init */
 async function loadMeta() {
@@ -418,10 +450,10 @@ $("#logout-btn").addEventListener("click", logout);
   const params = new URLSearchParams(location.search);
   if (AUTH.cfg && (params.has("code") || params.has("error"))) {
     returnTab = SS.get("return_tab");
-    try { await finishLogin(params); toast("Вы вошли в аккаунт"); } catch (e) { toast(e.message, true); }
+    try { await finishLogin(params); toast(t("logged_in")); } catch (e) { toast(e.message, true); }
   }
   renderAuth();
-  try { await loadMeta(); } catch (e) { toast("API недоступно: " + e.message, true); }
+  try { await loadMeta(); } catch (e) { toast(t("api_down", { error: e.message }), true); }
   writeFilters(new URLSearchParams(location.search));
   loadListings(true);
   if (returnTab && returnTab !== "catalog") openTab(returnTab);

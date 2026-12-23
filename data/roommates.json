@@ -2,6 +2,11 @@
  {
   "id": "R001",
   "name": "Ayan",
+  "gender": "male",
+  "languages": [
+   "kk",
+   "ru"
+  ],
   "city": "Almaty",
   "budget": 60000,
   "sleep": "early",
@@ -10,11 +15,18 @@
   "smoking": true,
   "pets": true,
   "bio": "Ищу спокойных соседей.",
+  "bio_kk": "Тыныш бөлмелес іздеймін.",
+  "bio_en": "Looking for calm roommates.",
   "created_at": "2026-11-23T12:00:00Z"
  },
  {
   "id": "R002",
   "name": "Dana",
+  "gender": "female",
+  "languages": [
+   "ru",
+   "en"
+  ],
   "city": "Almaty",
   "budget": 90000,
   "sleep": "late",
@@ -23,11 +35,17 @@
   "smoking": false,
   "pets": false,
   "bio": "Ищу спокойных соседей.",
+  "bio_kk": "Тыныш бөлмелес іздеймін.",
+  "bio_en": "Looking for calm roommates.",
   "created_at": "2026-11-03T12:00:00Z"
  },
  {
   "id": "R003",
   "name": "Mira",
+  "gender": "female",
+  "languages": [
+   "ru"
+  ],
   "city": "Almaty",
   "budget": 100000,
   "sleep": "early",
@@ -36,11 +54,19 @@
   "smoking": false,
   "pets": false,
   "bio": "Работаю по вечерам, дома бываю поздно.",
+  "bio_kk": "Кешке жұмыс істеймін, үйге кеш келемін.",
+  "bio_en": "I work evenings and get home late.",
   "created_at": "2026-11-14T12:00:00Z"
  },
  {
   "id": "R004",
   "name": "Timur",
+  "gender": "male",
+  "languages": [
+   "kk",
+   "ru",
+   "en"
+  ],
   "city": "Almaty",
   "budget": 50000,
   "sleep": "early",
@@ -49,11 +75,17 @@
   "smoking": false,
   "pets": false,
   "bio": "Люблю порядок и тишину.",
+  "bio_kk": "Тәртіп пен тыныштықты ұнатамын.",
+  "bio_en": "I like order and quiet.",
   "created_at": "2026-11-02T12:00:00Z"
  },
  {
   "id": "R005",
   "name": "Aigerim",
+  "gender": "female",
+  "languages": [
+   "kk"
+  ],
   "city": "Almaty",
   "budget": 60000,
   "sleep": "late",
@@ -62,11 +94,18 @@
   "smoking": false,
   "pets": false,
   "bio": "Ищу спокойных соседей.",
+  "bio_kk": "Тыныш бөлмелес іздеймін.",
+  "bio_en": "Looking for calm roommates.",
   "created_at": "2026-11-04T12:00:00Z"
  },
  {
   "id": "R006",
   "name": "Arman",
+  "gender": "male",
+  "languages": [
+   "kk",
+   "ru"
+  ],
   "city": "Almaty",
   "budget": 80000,
   "sleep": "late",
@@ -75,11 +114,18 @@
   "smoking": false,
   "pets": false,
   "bio": "Ищу спокойных соседей.",
+  "bio_kk": "Тыныш бөлмелес іздеймін.",
+  "bio_en": "Looking for calm roommates.",
   "created_at": "2026-11-15T12:00:00Z"
  },
  {
   "id": "R007",
   "name": "Zhanel",
+  "gender": "female",
+  "languages": [
+   "kk",
+   "ru"
+  ],
   "city": "Almaty",
   "budget": 50000,
   "sleep": "early",
@@ -88,11 +134,18 @@
   "smoking": false,
   "pets": true,
   "bio": "Люблю порядок и тишину.",
+  "bio_kk": "Тәртіп пен тыныштықты ұнатамын.",
+  "bio_en": "I like order and quiet.",
   "created_at": "2026-11-08T12:00:00Z"
  },
  {
   "id": "R008",
   "name": "Nursultan",
+  "gender": "male",
+  "languages": [
+   "ru",
+   "en"
+  ],
   "city": "Almaty",
   "budget": 100000,
   "sleep": "early",
@@ -101,11 +154,17 @@
   "smoking": false,
   "pets": false,
   "bio": "Часто учусь в библиотеке.",
+  "bio_kk": "Кітапханада жиі оқимын.",
+  "bio_en": "I often study at the library.",
   "created_at": "2026-11-16T12:00:00Z"
  },
  {
   "id": "R009",
   "name": "Kamila",
+  "gender": "female",
+  "languages": [
+   "ru"
+  ],
   "city": "Almaty",
   "budget": 90000,
   "sleep": "late",
@@ -114,11 +173,19 @@
   "smoking": false,
   "pets": false,
   "bio": "Ищу спокойных соседей.",
+  "bio_kk": "Тыныш бөлмелес іздеймін.",
+  "bio_en": "Looking for calm roommates.",
   "created_at": "2026-11-03T12:00:00Z"
  },
  {
   "id": "R010",
   "name": "Daniyar",
+  "gender": "male",
+  "languages": [
+   "kk",
+   "ru",
+   "en"
+  ],
   "city": "Astana",
   "budget": 80000,
   "sleep": "late",
@@ -127,11 +194,17 @@
   "smoking": false,
   "pets": true,
   "bio": "Часто учусь в библиотеке.",
+  "bio_kk": "Кітапханада жиі оқимын.",
+  "bio_en": "I often study at the library.",
   "created_at": "2026-11-11T12:00:00Z"
  },
  {
   "id": "R011",
   "name": "Aruzhan",
+  "gender": "female",
+  "languages": [
+   "kk"
+  ],
   "city": "Astana",
   "budget": 80000,
   "sleep": "late",
@@ -140,11 +213,18 @@
   "smoking": false,
   "pets": false,
   "bio": "Учусь на IT, по вечерам пишу код.",
+  "bio_kk": "IT мамандығында оқимын, кешке код жазамын.",
+  "bio_en": "I study IT and code in the evenings.",
   "created_at": "2026-11-15T12:00:00Z"
  },
  {
   "id": "R012",
   "name": "Yerlan",
+  "gender": "male",
+  "languages": [
+   "kk",
+   "ru"
+  ],
   "city": "Astana",
   "budget": 50000,
   "sleep": "late",
@@ -153,6 +233,8 @@
   "smoking": true,
   "pets": false,
   "bio": "Учусь на IT, по вечерам пишу код.",
+  "bio_kk": "IT мамандығында оқимын, кешке код жазамын.",
+  "bio_en": "I study IT and code in the evenings.",
   "created_at": "2026-11-22T12:00:00Z"
  }
 ]

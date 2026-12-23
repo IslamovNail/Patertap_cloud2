@@ -16,7 +16,11 @@
   "utilities_included": true,
   "available_from": "2026-12-18",
   "description": "Светлая комната рядом с университетом. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 40 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-23T18:44:00Z"
+  "created_at": "2026-11-23T18:44:00Z",
+  "title_kk": "Университет жанындағы жарық бөлме, Almaly",
+  "title_en": "Bright room near the university, Almaly",
+  "description_kk": "Университет жанындағы жарық бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 40 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Bright room near the university. Furnished, no pets, Wi‑Fi included, utilities included. About 40 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L002",
@@ -35,7 +39,11 @@
   "utilities_included": true,
   "available_from": "2026-12-28",
   "description": "Комната с балконом. Есть мебель, можно с животными, коммунальные включены. Около 20 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-20T12:51:00Z"
+  "created_at": "2026-11-20T12:51:00Z",
+  "title_kk": "Балконы бар бөлме, Turksib",
+  "title_en": "Room with a balcony, Turksib",
+  "description_kk": "Балконы бар бөлме. Жиһазы бар, үй жануарымен тұруға болады, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 20 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room with a balcony. Furnished, pets allowed, utilities included. About 20 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L003",
@@ -54,7 +62,11 @@
   "utilities_included": true,
   "available_from": "2026-12-28",
   "description": "Компактная студия. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 20 мин пешком до KBTU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-28T09:24:00Z"
+  "created_at": "2026-11-28T09:24:00Z",
+  "title_kk": "Шағын студия, Bostandyk",
+  "title_en": "Compact studio, Bostandyk",
+  "description_kk": "Шағын студия. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. KBTU: жаяу шамамен 20 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Compact studio. Furnished, no pets, Wi‑Fi included, utilities included. About 20 min walk to KBTU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L004",
@@ -73,7 +85,11 @@
   "utilities_included": false,
   "available_from": "2026-12-06",
   "description": "Тихая комната для студента. Без мебели, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 15 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-13T12:59:00Z"
+  "created_at": "2026-11-13T12:59:00Z",
+  "title_kk": "Студентке арналған тыныш бөлме, Alatau",
+  "title_en": "Quiet room for a student, Alatau",
+  "description_kk": "Студентке арналған тыныш бөлме. Жиһазсыз, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. KazNU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Quiet room for a student. Unfurnished, no pets, Wi‑Fi included, utilities paid separately. About 15 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L005",
@@ -92,7 +108,11 @@
   "utilities_included": true,
   "available_from": "2026-12-21",
   "description": "Квартира рядом с метро. Есть мебель, без животных, коммунальные включены. Около 8 мин пешком до AlmaU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-05T12:08:00Z"
+  "created_at": "2026-11-05T12:08:00Z",
+  "title_kk": "Метро жанындағы пәтер, Medeu",
+  "title_en": "Apartment near the metro, Medeu",
+  "description_kk": "Метро жанындағы пәтер. Жиһазы бар, үй жануарынсыз, коммуналдық төлем бағаға кіреді. AlmaU: жаяу шамамен 8 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Apartment near the metro. Furnished, no pets, utilities included. About 8 min walk to AlmaU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L006",
@@ -111,7 +131,11 @@
   "utilities_included": false,
   "available_from": "2027-01-05",
   "description": "Уютная студия с мебелью. Без мебели, можно с животными, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 12 мин пешком до AlmaU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-06T20:43:00Z"
+  "created_at": "2026-11-06T20:43:00Z",
+  "title_kk": "Жиһазы бар жайлы студия, Medeu",
+  "title_en": "Cozy furnished studio, Medeu",
+  "description_kk": "Жиһазы бар жайлы студия. Жиһазсыз, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бөлек. AlmaU: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Cozy furnished studio. Unfurnished, pets allowed, Wi‑Fi included, utilities paid separately. About 12 min walk to AlmaU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L007",
@@ -130,7 +154,11 @@
   "utilities_included": false,
   "available_from": "2026-12-06",
   "description": "Квартира рядом с метро. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 8 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-01T19:56:00Z"
+  "created_at": "2026-11-01T19:56:00Z",
+  "title_kk": "Метро жанындағы пәтер, Turksib",
+  "title_en": "Apartment near the metro, Turksib",
+  "description_kk": "Метро жанындағы пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. Satbayev University: жаяу шамамен 8 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Apartment near the metro. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 8 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L008",
@@ -149,7 +177,11 @@
   "utilities_included": false,
   "available_from": "2027-01-20",
   "description": "Койко-место в квартире для студентов. Есть мебель, можно с животными, коммунальные оплачиваются отдельно. Около 10 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-16T08:07:00Z"
+  "created_at": "2026-11-16T08:07:00Z",
+  "title_kk": "Студенттер пәтеріндегі төсек-орын, Alatau",
+  "title_en": "Bed in a student apartment, Alatau",
+  "description_kk": "Студенттер пәтеріндегі төсек-орын. Жиһазы бар, үй жануарымен тұруға болады, коммуналдық төлем бөлек. KazNU: жаяу шамамен 10 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Bed in a student apartment. Furnished, pets allowed, utilities paid separately. About 10 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L009",
@@ -168,7 +200,11 @@
   "utilities_included": true,
   "available_from": "2026-12-06",
   "description": "Студия в новом доме. Без мебели, без животных, Wi‑Fi включён, коммунальные включены. Около 30 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-17T21:38:00Z"
+  "created_at": "2026-11-17T21:38:00Z",
+  "title_kk": "Жаңа үйдегі студия, Zhetysu",
+  "title_en": "Studio in a new building, Zhetysu",
+  "description_kk": "Жаңа үйдегі студия. Жиһазсыз, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 30 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Studio in a new building. Unfurnished, no pets, Wi‑Fi included, utilities included. About 30 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L010",
@@ -187,7 +223,11 @@
   "utilities_included": true,
   "available_from": "2026-12-08",
   "description": "Место в общей комнате. Без мебели, без животных, Wi‑Fi включён, коммунальные включены. Около 30 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-01T09:45:00Z"
+  "created_at": "2026-11-01T09:45:00Z",
+  "title_kk": "Ортақ бөлмедегі орын, Turksib",
+  "title_en": "Place in a shared room, Turksib",
+  "description_kk": "Ортақ бөлмедегі орын. Жиһазсыз, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 30 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Place in a shared room. Unfurnished, no pets, Wi‑Fi included, utilities included. About 30 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L011",
@@ -206,7 +246,11 @@
   "utilities_included": false,
   "available_from": "2027-01-19",
   "description": "Тихая комната для студента. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 12 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-08T20:30:00Z"
+  "created_at": "2026-11-08T20:30:00Z",
+  "title_kk": "Студентке арналған тыныш бөлме, Bostandyk",
+  "title_en": "Quiet room for a student, Bostandyk",
+  "description_kk": "Студентке арналған тыныш бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. Satbayev University: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Quiet room for a student. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 12 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L012",
@@ -225,7 +269,11 @@
   "utilities_included": false,
   "available_from": "2026-12-11",
   "description": "Комната в 3-комнатной квартире. Без мебели, можно с животными, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 30 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-08T11:12:00Z"
+  "created_at": "2026-11-08T11:12:00Z",
+  "title_kk": "3 бөлмелі пәтердегі бөлме, Turksib",
+  "title_en": "Room in a 3-room apartment, Turksib",
+  "description_kk": "3 бөлмелі пәтердегі бөлме. Жиһазсыз, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бөлек. Satbayev University: жаяу шамамен 30 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a 3-room apartment. Unfurnished, pets allowed, Wi‑Fi included, utilities paid separately. About 30 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L013",
@@ -244,7 +292,11 @@
   "utilities_included": true,
   "available_from": "2026-12-06",
   "description": "Тихая комната для студента. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 40 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-16T15:13:00Z"
+  "created_at": "2026-11-16T15:13:00Z",
+  "title_kk": "Студентке арналған тыныш бөлме, Nauryzbay",
+  "title_en": "Quiet room for a student, Nauryzbay",
+  "description_kk": "Студентке арналған тыныш бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. KazNU: жаяу шамамен 40 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Quiet room for a student. Furnished, no pets, Wi‑Fi included, utilities included. About 40 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L014",
@@ -263,7 +315,11 @@
   "utilities_included": false,
   "available_from": "2027-01-05",
   "description": "Компактная студия. Есть мебель, без животных, коммунальные оплачиваются отдельно. Около 15 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-10T11:03:00Z"
+  "created_at": "2026-11-10T11:03:00Z",
+  "title_kk": "Шағын студия, Turksib",
+  "title_en": "Compact studio, Turksib",
+  "description_kk": "Шағын студия. Жиһазы бар, үй жануарынсыз, коммуналдық төлем бөлек. Satbayev University: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Compact studio. Furnished, no pets, utilities paid separately. About 15 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L015",
@@ -282,7 +338,11 @@
   "utilities_included": true,
   "available_from": "2026-12-13",
   "description": "Компактная студия. Есть мебель, без животных, коммунальные включены. Около 10 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-19T11:37:00Z"
+  "created_at": "2026-11-19T11:37:00Z",
+  "title_kk": "Шағын студия, Bostandyk",
+  "title_en": "Compact studio, Bostandyk",
+  "description_kk": "Шағын студия. Жиһазы бар, үй жануарынсыз, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 10 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Compact studio. Furnished, no pets, utilities included. About 10 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L016",
@@ -301,7 +361,11 @@
   "utilities_included": false,
   "available_from": "2027-01-01",
   "description": "Квартира рядом с метро. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 25 мин пешком до KBTU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-20T17:06:00Z"
+  "created_at": "2026-11-20T17:06:00Z",
+  "title_kk": "Метро жанындағы пәтер, Bostandyk",
+  "title_en": "Apartment near the metro, Bostandyk",
+  "description_kk": "Метро жанындағы пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. KBTU: жаяу шамамен 25 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Apartment near the metro. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 25 min walk to KBTU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L017",
@@ -320,7 +384,11 @@
   "utilities_included": false,
   "available_from": "2027-01-21",
   "description": "Двухкомнатная квартира для двоих. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 15 мин пешком до IITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-22T21:35:00Z"
+  "created_at": "2026-11-22T21:35:00Z",
+  "title_kk": "Екі адамға арналған екі бөлмелі пәтер, Almaly",
+  "title_en": "Two-room apartment for two, Almaly",
+  "description_kk": "Екі адамға арналған екі бөлмелі пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. IITU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Two-room apartment for two. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 15 min walk to IITU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L018",
@@ -339,7 +407,11 @@
   "utilities_included": false,
   "available_from": "2027-01-17",
   "description": "Койко-место в квартире для студентов. Есть мебель, можно с животными, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 15 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-09T22:58:00Z"
+  "created_at": "2026-11-09T22:58:00Z",
+  "title_kk": "Студенттер пәтеріндегі төсек-орын, Alatau",
+  "title_en": "Bed in a student apartment, Alatau",
+  "description_kk": "Студенттер пәтеріндегі төсек-орын. Жиһазы бар, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бөлек. KazNU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Bed in a student apartment. Furnished, pets allowed, Wi‑Fi included, utilities paid separately. About 15 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L019",
@@ -358,7 +430,11 @@
   "utilities_included": false,
   "available_from": "2026-12-05",
   "description": "Комната в новом ЖК. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 15 мин пешком до IITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-02T21:23:00Z"
+  "created_at": "2026-11-02T21:23:00Z",
+  "title_kk": "Жаңа тұрғын үй кешеніндегі бөлме, Bostandyk",
+  "title_en": "Room in a new residential complex, Bostandyk",
+  "description_kk": "Жаңа тұрғын үй кешеніндегі бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. IITU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a new residential complex. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 15 min walk to IITU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L020",
@@ -377,7 +453,11 @@
   "utilities_included": false,
   "available_from": "2027-01-24",
   "description": "Светлая комната рядом с университетом. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 12 мин пешком до IITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-08T21:10:00Z"
+  "created_at": "2026-11-08T21:10:00Z",
+  "title_kk": "Университет жанындағы жарық бөлме, Auezov",
+  "title_en": "Bright room near the university, Auezov",
+  "description_kk": "Университет жанындағы жарық бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. IITU: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Bright room near the university. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 12 min walk to IITU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L021",
@@ -396,7 +476,11 @@
   "utilities_included": true,
   "available_from": "2026-12-27",
   "description": "Студия в новом доме. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 15 мин пешком до IITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-12T12:52:00Z"
+  "created_at": "2026-11-12T12:52:00Z",
+  "title_kk": "Жаңа үйдегі студия, Auezov",
+  "title_en": "Studio in a new building, Auezov",
+  "description_kk": "Жаңа үйдегі студия. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. IITU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Studio in a new building. Furnished, no pets, Wi‑Fi included, utilities included. About 15 min walk to IITU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L022",
@@ -415,7 +499,11 @@
   "utilities_included": false,
   "available_from": "2026-12-04",
   "description": "Комната с балконом. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 15 мин пешком до KBTU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-06T17:16:00Z"
+  "created_at": "2026-11-06T17:16:00Z",
+  "title_kk": "Балконы бар бөлме, Medeu",
+  "title_en": "Room with a balcony, Medeu",
+  "description_kk": "Балконы бар бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. KBTU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room with a balcony. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 15 min walk to KBTU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L023",
@@ -434,7 +522,11 @@
   "utilities_included": true,
   "available_from": "2026-12-26",
   "description": "Комната в новом ЖК. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 40 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-22T19:47:00Z"
+  "created_at": "2026-11-22T19:47:00Z",
+  "title_kk": "Жаңа тұрғын үй кешеніндегі бөлме, Bostandyk",
+  "title_en": "Room in a new residential complex, Bostandyk",
+  "description_kk": "Жаңа тұрғын үй кешеніндегі бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 40 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a new residential complex. Furnished, no pets, Wi‑Fi included, utilities included. About 40 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L024",
@@ -453,7 +545,11 @@
   "utilities_included": true,
   "available_from": "2026-12-22",
   "description": "Тихая комната для студента. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 40 мин пешком до AlmaU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-22T19:57:00Z"
+  "created_at": "2026-11-22T19:57:00Z",
+  "title_kk": "Студентке арналған тыныш бөлме, Medeu",
+  "title_en": "Quiet room for a student, Medeu",
+  "description_kk": "Студентке арналған тыныш бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. AlmaU: жаяу шамамен 40 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Quiet room for a student. Furnished, no pets, Wi‑Fi included, utilities included. About 40 min walk to AlmaU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L025",
@@ -472,7 +568,11 @@
   "utilities_included": false,
   "available_from": "2026-12-17",
   "description": "Квартира рядом с метро. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 12 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-26T22:50:00Z"
+  "created_at": "2026-11-26T22:50:00Z",
+  "title_kk": "Метро жанындағы пәтер, Auezov",
+  "title_en": "Apartment near the metro, Auezov",
+  "description_kk": "Метро жанындағы пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. KazNU: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Apartment near the metro. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 12 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L026",
@@ -491,7 +591,11 @@
   "utilities_included": false,
   "available_from": "2027-01-15",
   "description": "Квартира рядом с метро. Есть мебель, можно с животными, коммунальные оплачиваются отдельно. Около 12 мин пешком до IITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-21T17:12:00Z"
+  "created_at": "2026-11-21T17:12:00Z",
+  "title_kk": "Метро жанындағы пәтер, Auezov",
+  "title_en": "Apartment near the metro, Auezov",
+  "description_kk": "Метро жанындағы пәтер. Жиһазы бар, үй жануарымен тұруға болады, коммуналдық төлем бөлек. IITU: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Apartment near the metro. Furnished, pets allowed, utilities paid separately. About 12 min walk to IITU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L027",
@@ -510,7 +614,11 @@
   "utilities_included": true,
   "available_from": "2026-12-15",
   "description": "Квартира после ремонта. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 12 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-26T15:42:00Z"
+  "created_at": "2026-11-26T15:42:00Z",
+  "title_kk": "Жөндеуден өткен пәтер, Turksib",
+  "title_en": "Renovated apartment, Turksib",
+  "description_kk": "Жөндеуден өткен пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Renovated apartment. Furnished, no pets, Wi‑Fi included, utilities included. About 12 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L028",
@@ -529,7 +637,11 @@
   "utilities_included": true,
   "available_from": "2026-12-16",
   "description": "Место в общей комнате. Без мебели, без животных, Wi‑Fi включён, коммунальные включены. Около 10 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-09T15:04:00Z"
+  "created_at": "2026-11-09T15:04:00Z",
+  "title_kk": "Ортақ бөлмедегі орын, Zhetysu",
+  "title_en": "Place in a shared room, Zhetysu",
+  "description_kk": "Ортақ бөлмедегі орын. Жиһазсыз, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Satbayev University: жаяу шамамен 10 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Place in a shared room. Unfurnished, no pets, Wi‑Fi included, utilities included. About 10 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L029",
@@ -548,7 +660,11 @@
   "utilities_included": false,
   "available_from": "2026-12-14",
   "description": "Комната в 3-комнатной квартире. Есть мебель, можно с животными, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 12 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-07T21:26:00Z"
+  "created_at": "2026-11-07T21:26:00Z",
+  "title_kk": "3 бөлмелі пәтердегі бөлме, Alatau",
+  "title_en": "Room in a 3-room apartment, Alatau",
+  "description_kk": "3 бөлмелі пәтердегі бөлме. Жиһазы бар, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бөлек. KazNU: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a 3-room apartment. Furnished, pets allowed, Wi‑Fi included, utilities paid separately. About 12 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L030",
@@ -567,7 +683,11 @@
   "utilities_included": false,
   "available_from": "2026-12-18",
   "description": "Уютная студия с мебелью. Есть мебель, без животных, коммунальные оплачиваются отдельно. Около 20 мин пешком до Satbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-08T15:14:00Z"
+  "created_at": "2026-11-08T15:14:00Z",
+  "title_kk": "Жиһазы бар жайлы студия, Turksib",
+  "title_en": "Cozy furnished studio, Turksib",
+  "description_kk": "Жиһазы бар жайлы студия. Жиһазы бар, үй жануарынсыз, коммуналдық төлем бөлек. Satbayev University: жаяу шамамен 20 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Cozy furnished studio. Furnished, no pets, utilities paid separately. About 20 min walk to Satbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L031",
@@ -586,7 +706,11 @@
   "utilities_included": false,
   "available_from": "2026-12-21",
   "description": "Тихая комната для студента. Без мебели, без животных, коммунальные оплачиваются отдельно. Около 10 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-05T21:29:00Z"
+  "created_at": "2026-11-05T21:29:00Z",
+  "title_kk": "Студентке арналған тыныш бөлме, Alatau",
+  "title_en": "Quiet room for a student, Alatau",
+  "description_kk": "Студентке арналған тыныш бөлме. Жиһазсыз, үй жануарынсыз, коммуналдық төлем бөлек. KazNU: жаяу шамамен 10 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Quiet room for a student. Unfurnished, no pets, utilities paid separately. About 10 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L032",
@@ -605,7 +729,11 @@
   "utilities_included": false,
   "available_from": "2026-12-18",
   "description": "Комната в 3-комнатной квартире. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 25 мин пешком до KazNU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-12T11:41:00Z"
+  "created_at": "2026-11-12T11:41:00Z",
+  "title_kk": "3 бөлмелі пәтердегі бөлме, Auezov",
+  "title_en": "Room in a 3-room apartment, Auezov",
+  "description_kk": "3 бөлмелі пәтердегі бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. KazNU: жаяу шамамен 25 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a 3-room apartment. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 25 min walk to KazNU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L033",
@@ -624,7 +752,11 @@
   "utilities_included": true,
   "available_from": "2027-01-15",
   "description": "Уютная студия с мебелью. Есть мебель, можно с животными, Wi‑Fi включён, коммунальные включены. Около 5 мин пешком до Nazarbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-09T20:23:00Z"
+  "created_at": "2026-11-09T20:23:00Z",
+  "title_kk": "Жиһазы бар жайлы студия, Esil",
+  "title_en": "Cozy furnished studio, Esil",
+  "description_kk": "Жиһазы бар жайлы студия. Жиһазы бар, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. Nazarbayev University: жаяу шамамен 5 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Cozy furnished studio. Furnished, pets allowed, Wi‑Fi included, utilities included. About 5 min walk to Nazarbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L034",
@@ -643,7 +775,11 @@
   "utilities_included": false,
   "available_from": "2026-12-23",
   "description": "Трёхкомнатная квартира для компании. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 25 мин пешком до ENU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-28T18:38:00Z"
+  "created_at": "2026-11-28T18:38:00Z",
+  "title_kk": "Достарға арналған үш бөлмелі пәтер, Almaty",
+  "title_en": "Three-room apartment for a group, Almaty",
+  "description_kk": "Достарға арналған үш бөлмелі пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. ENU: жаяу шамамен 25 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Three-room apartment for a group. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 25 min walk to ENU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L035",
@@ -662,7 +798,11 @@
   "utilities_included": false,
   "available_from": "2026-12-21",
   "description": "Студия в новом доме. Есть мебель, можно с животными, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 40 мин пешком до Nazarbayev University. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-23T10:27:00Z"
+  "created_at": "2026-11-23T10:27:00Z",
+  "title_kk": "Жаңа үйдегі студия, Esil",
+  "title_en": "Studio in a new building, Esil",
+  "description_kk": "Жаңа үйдегі студия. Жиһазы бар, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бөлек. Nazarbayev University: жаяу шамамен 40 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Studio in a new building. Furnished, pets allowed, Wi‑Fi included, utilities paid separately. About 40 min walk to Nazarbayev University. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L036",
@@ -681,7 +821,11 @@
   "utilities_included": true,
   "available_from": "2026-12-19",
   "description": "Уютная студия с мебелью. Есть мебель, можно с животными, коммунальные включены. Около 15 мин пешком до ENU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-22T14:21:00Z"
+  "created_at": "2026-11-22T14:21:00Z",
+  "title_kk": "Жиһазы бар жайлы студия, Almaty",
+  "title_en": "Cozy furnished studio, Almaty",
+  "description_kk": "Жиһазы бар жайлы студия. Жиһазы бар, үй жануарымен тұруға болады, коммуналдық төлем бағаға кіреді. ENU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Cozy furnished studio. Furnished, pets allowed, utilities included. About 15 min walk to ENU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L037",
@@ -700,7 +844,11 @@
   "utilities_included": true,
   "available_from": "2027-01-03",
   "description": "Квартира после ремонта. Без мебели, без животных, Wi‑Fi включён, коммунальные включены. Около 15 мин пешком до AITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-24T14:31:00Z"
+  "created_at": "2026-11-24T14:31:00Z",
+  "title_kk": "Жөндеуден өткен пәтер, Esil",
+  "title_en": "Renovated apartment, Esil",
+  "description_kk": "Жөндеуден өткен пәтер. Жиһазсыз, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. AITU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Renovated apartment. Unfurnished, no pets, Wi‑Fi included, utilities included. About 15 min walk to AITU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L038",
@@ -719,7 +867,11 @@
   "utilities_included": true,
   "available_from": "2026-12-14",
   "description": "Трёхкомнатная квартира для компании. Есть мебель, можно с животными, Wi‑Fi включён, коммунальные включены. Около 12 мин пешком до ENU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-12T19:29:00Z"
+  "created_at": "2026-11-12T19:29:00Z",
+  "title_kk": "Достарға арналған үш бөлмелі пәтер, Almaty",
+  "title_en": "Three-room apartment for a group, Almaty",
+  "description_kk": "Достарға арналған үш бөлмелі пәтер. Жиһазы бар, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. ENU: жаяу шамамен 12 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Three-room apartment for a group. Furnished, pets allowed, Wi‑Fi included, utilities included. About 12 min walk to ENU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L039",
@@ -738,7 +890,11 @@
   "utilities_included": false,
   "available_from": "2026-12-25",
   "description": "Комната в новом ЖК. Без мебели, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 40 мин пешком до ENU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-20T12:06:00Z"
+  "created_at": "2026-11-20T12:06:00Z",
+  "title_kk": "Жаңа тұрғын үй кешеніндегі бөлме, Saryarka",
+  "title_en": "Room in a new residential complex, Saryarka",
+  "description_kk": "Жаңа тұрғын үй кешеніндегі бөлме. Жиһазсыз, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. ENU: жаяу шамамен 40 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a new residential complex. Unfurnished, no pets, Wi‑Fi included, utilities paid separately. About 40 min walk to ENU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L040",
@@ -757,7 +913,11 @@
   "utilities_included": false,
   "available_from": "2026-12-04",
   "description": "Комната в 3-комнатной квартире. Есть мебель, можно с животными, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 15 мин пешком до ENU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-19T12:30:00Z"
+  "created_at": "2026-11-19T12:30:00Z",
+  "title_kk": "3 бөлмелі пәтердегі бөлме, Almaty",
+  "title_en": "Room in a 3-room apartment, Almaty",
+  "description_kk": "3 бөлмелі пәтердегі бөлме. Жиһазы бар, үй жануарымен тұруға болады, Wi‑Fi бар, коммуналдық төлем бөлек. ENU: жаяу шамамен 15 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a 3-room apartment. Furnished, pets allowed, Wi‑Fi included, utilities paid separately. About 15 min walk to ENU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L041",
@@ -776,7 +936,11 @@
   "utilities_included": true,
   "available_from": "2027-01-10",
   "description": "Комната в 3-комнатной квартире. Есть мебель, без животных, Wi‑Fi включён, коммунальные включены. Около 25 мин пешком до ENU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-08T09:35:00Z"
+  "created_at": "2026-11-08T09:35:00Z",
+  "title_kk": "3 бөлмелі пәтердегі бөлме, Baikonur",
+  "title_en": "Room in a 3-room apartment, Baikonur",
+  "description_kk": "3 бөлмелі пәтердегі бөлме. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бағаға кіреді. ENU: жаяу шамамен 25 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Room in a 3-room apartment. Furnished, no pets, Wi‑Fi included, utilities included. About 25 min walk to ENU. Demo listing: check the owner and the contract before paying."
  },
  {
   "id": "L042",
@@ -795,6 +959,10 @@
   "utilities_included": false,
   "available_from": "2027-01-07",
   "description": "Квартира после ремонта. Есть мебель, без животных, Wi‑Fi включён, коммунальные оплачиваются отдельно. Около 25 мин пешком до AITU. Демо-объявление: перед оплатой проверьте собственника и договор.",
-  "created_at": "2026-11-09T18:05:00Z"
+  "created_at": "2026-11-09T18:05:00Z",
+  "title_kk": "Жөндеуден өткен пәтер, Baikonur",
+  "title_en": "Renovated apartment, Baikonur",
+  "description_kk": "Жөндеуден өткен пәтер. Жиһазы бар, үй жануарынсыз, Wi‑Fi бар, коммуналдық төлем бөлек. AITU: жаяу шамамен 25 минут. Демо-хабарландыру: төлем жасамас бұрын меншік иесі мен келісімшартты тексеріңіз.",
+  "description_en": "Renovated apartment. Furnished, no pets, Wi‑Fi included, utilities paid separately. About 25 min walk to AITU. Demo listing: check the owner and the contract before paying."
  }
 ]
